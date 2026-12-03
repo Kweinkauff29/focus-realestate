@@ -13,9 +13,10 @@ type SearchProps = {
   featured?: boolean;
   grid?: boolean;
   pinAgents?: string;
+  resultsPerPage?: number;
 };
 
-const IDX_SCRIPT = "https://sneak-idx-worker.bonitaspringsrealtors.workers.dev/embed.js?v=2026.12.03.3";
+const IDX_SCRIPT = "https://sneak-idx-worker.bonitaspringsrealtors.workers.dev/embed.js?v=2026.12.03.4";
 const IDX_HOST = "ursulaweinkauff.com";
 const TEAM_AGENT_IDS = "633942,B3233500,B3512909";
 const QUICK_SEARCH_SITE = "ursulaweinkauff-com";
@@ -91,6 +92,7 @@ export function IdxSearch({
   featured = false,
   grid = false,
   pinAgents = TEAM_AGENT_IDS,
+  resultsPerPage,
 }: SearchProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const [embedState, setEmbedState] = useState<"checking" | "preview" | "error">("checking");
@@ -113,6 +115,7 @@ export function IdxSearch({
     script.setAttribute("data-site", "ursula-weinkauff");
     script.setAttribute("data-widget", "search");
     script.setAttribute("data-target", `#${targetId}`);
+    if (resultsPerPage) script.setAttribute("data-params", `results_per_page=${resultsPerPage}`);
     if (defaultLocation) script.setAttribute("data-location", defaultLocation);
     if (defaultMinPrice) script.setAttribute("data-min-price", defaultMinPrice);
     if (defaultMaxPrice) script.setAttribute("data-max-price", defaultMaxPrice);
@@ -133,7 +136,7 @@ export function IdxSearch({
       script.remove();
       shell.querySelectorAll(".sneak-idx-widget-container, .sneak-idx-error").forEach((node) => node.remove());
     };
-  }, [defaultLocation, defaultMaxPrice, defaultMinPrice, defaultPropertyType, featured, grid, pinAgents, targetId]);
+  }, [defaultLocation, defaultMaxPrice, defaultMinPrice, defaultPropertyType, featured, grid, pinAgents, resultsPerPage, targetId]);
 
   return (
     <section className={featured ? "idx-browser idx-browser-featured" : "idx-browser"} aria-labelledby={showHeading ? "idx-title" : undefined}>
