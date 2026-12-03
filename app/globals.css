@@ -385,6 +385,7 @@ em { font-weight: 400; }
 .idx-widget-shell { min-height: 680px; width: 100%; }
 .featured-section .idx-browser { width: 100%; }
 .featured-section .idx-widget-shell { min-height: 360px; }
+.idx-widget-shell:has(.sneak-idx-widget-container iframe) { min-height: 0; }
 .idx-preview-note { display: grid; place-items: center; min-height: 620px; padding: 48px; border: 1px solid var(--line); color: #dfe5e8; text-align: center; background: var(--charcoal); }
 .idx-preview-note > div { max-width: 580px; }
 .idx-preview-note strong { display: block; margin-bottom: 12px; color: #fff; font-family: Georgia, serif; font-size: 1.8rem; }
