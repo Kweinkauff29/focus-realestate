@@ -92,7 +92,7 @@ export function IdxSearch({
   featured = false,
   grid = false,
   pinAgents = TEAM_AGENT_IDS,
-  resultsPerPage,
+  resultsPerPage = 4,
 }: SearchProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const [embedState, setEmbedState] = useState<"checking" | "preview" | "error">("checking");
@@ -115,7 +115,7 @@ export function IdxSearch({
     script.setAttribute("data-site", "ursula-weinkauff");
     script.setAttribute("data-widget", "search");
     script.setAttribute("data-target", `#${targetId}`);
-    if (resultsPerPage) script.setAttribute("data-params", `results_per_page=${resultsPerPage}`);
+    if (!grid) script.setAttribute("data-params", `results_per_page=${resultsPerPage}`);
     if (defaultLocation) script.setAttribute("data-location", defaultLocation);
     if (defaultMinPrice) script.setAttribute("data-min-price", defaultMinPrice);
     if (defaultMaxPrice) script.setAttribute("data-max-price", defaultMaxPrice);
