@@ -488,13 +488,12 @@ export default async function RoutePage({ params }: RouteProps) {
   if (slug === "documents") return <PageShell title="Documents"><p>Contact Ursula to request property documents, disclosures, or buyer and seller resources.</p><a className="button dark" href={sitePath("/contact-us")}>Request a document</a></PageShell>;
   if (slug === "sold-listings") return <PastWork />;
   if (slug === "office-sold-listings") return <PageShell title={humanize(slug)}><p>Contact Ursula for past sales and comparable properties in Southwest Florida.</p><a className="button dark" href={sitePath("/free-market-analysis")}>Request a market analysis</a></PageShell>;
-  if (slug === "foreclosure-search") return <PageShell title="Foreclosure Search"><p>Contact Ursula to ask about current foreclosure opportunities in your search area.</p><p><a href={sitePath("/contact-us")}>Contact Focus Group →</a></p><p><a href={sitePath("/quick-search")}>Browse current listings →</a></p></PageShell>;
   if (["office-listings", "our-office-listings", "our-office-listings-1", "active-listings"].includes(slug)) {
     return <TeamListingsPage title={slug === "active-listings" ? "Active Listings" : undefined} />;
   }
   if (listingPage(slug)) {
     const defaults = listingDefaults(slug);
-    return <div className="site-page"><SiteHeader /><main className="site-width search-page"><IdxSearch title={defaults.title} defaultLocation={defaults.location} defaultMinPrice={defaults.minPrice} defaultMaxPrice={defaults.maxPrice} openHouses={slug === "open-houses-page"} defaultPropertyType={defaults.propertyType} /><RestoredSection slug={slug} /></main><SiteFooter /></div>;
+    return <div className="site-page"><SiteHeader /><main className="site-width search-page"><IdxSearch title={defaults.title} defaultLocation={defaults.location} defaultMinPrice={defaults.minPrice} defaultMaxPrice={defaults.maxPrice} openHouses={slug === "open-houses-page"} foreclosure={slug === "foreclosure-search"} defaultPropertyType={defaults.propertyType} /><RestoredSection slug={slug} /></main><SiteFooter /></div>;
   }
   if (slug === "about-us") return <AboutPage />;
   if (["meet-the-team", "meet-our-team", "our-agents"].includes(slug)) return <TeamPage profile={slug === "meet-our-team"} />;

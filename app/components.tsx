@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { demoListings, locations, navGroups, socialLinks, type Listing } from "./site-data";
 import { sitePath } from "./site-path";
+import { LanguageSwitch } from "./language-switch";
 
 export function TopBar() {
   return (
@@ -11,6 +12,7 @@ export function TopBar() {
           <a href={sitePath("/contact-us")}>✉ <span>Email Us</span></a>
         </div>
         <div className="social-row" aria-label="Social links">
+          <LanguageSwitch />
           {socialLinks.map((item) => (
             <a key={item.label} href={item.href} aria-label={item.label} target="_blank" rel="noreferrer">{item.short}</a>
           ))}

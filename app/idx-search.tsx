@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { sitePath } from "./site-path";
 
 type SearchProps = {
   title: string;
@@ -8,6 +9,7 @@ type SearchProps = {
   defaultMinPrice?: string;
   defaultMaxPrice?: string;
   openHouses?: boolean;
+  foreclosure?: boolean;
   defaultPropertyType?: string;
   showHeading?: boolean;
   featured?: boolean;
@@ -16,7 +18,7 @@ type SearchProps = {
   resultsPerPage?: number;
 };
 
-const IDX_SCRIPT = "https://sneak-idx-worker.bonitaspringsrealtors.workers.dev/embed.js?v=2026.12.04.1";
+const IDX_SCRIPT = "https://sneak-idx-worker.bonitaspringsrealtors.workers.dev/embed.js?v=2026.12.04.2";
 const IDX_HOST = "ursulaweinkauff.com";
 const TEAM_AGENT_IDS = "633942,B3233500,B3512909";
 const QUICK_SEARCH_SITE = "ursulaweinkauff-com";
@@ -89,6 +91,7 @@ export function IdxSearch({
   defaultMaxPrice = "",
   defaultPropertyType = "",
   openHouses = false,
+  foreclosure = false,
   showHeading = true,
   featured = false,
   grid = false,
@@ -120,6 +123,7 @@ export function IdxSearch({
     if (defaultLocation) script.setAttribute("data-location", defaultLocation);
     if (defaultMinPrice) script.setAttribute("data-min-price", defaultMinPrice);
     if (defaultMaxPrice) script.setAttribute("data-max-price", defaultMaxPrice);
+    if (foreclosure) script.setAttribute("data-foreclosure", "1");
     if (openHouses) script.setAttribute("data-open-houses", "true");
     if (defaultPropertyType) script.setAttribute("data-property-type", defaultPropertyType);
     if (grid) {
@@ -138,7 +142,7 @@ export function IdxSearch({
       script.remove();
       shell.querySelectorAll(".sneak-idx-widget-container, .sneak-idx-error").forEach((node) => node.remove());
     };
-  }, [defaultLocation, defaultMaxPrice, defaultMinPrice, defaultPropertyType, featured, grid, openHouses, pinAgents, resultsPerPage, targetId]);
+  }, [defaultLocation, defaultMaxPrice, defaultMinPrice, defaultPropertyType, featured, foreclosure, grid, openHouses, pinAgents, resultsPerPage, targetId]);
 
   return (
     <section className={featured ? "idx-browser idx-browser-featured" : "idx-browser"} aria-labelledby={showHeading ? "idx-title" : undefined}>
@@ -150,6 +154,7 @@ export function IdxSearch({
           </div>
         </div>
       )}
+      {foreclosure && <p>Search active foreclosure and bank-owned listings reported by the MLS. <a className="text-link" href={sitePath("/contact-us")}>Ask Ursula about buying a foreclosure.</a></p>}
       <div className="idx-widget-shell" ref={shellRef}>
         {embedState === "preview" || embedState === "error" ? (
           <div className="idx-preview-note" role="status">
@@ -174,6 +179,7 @@ export function IdxSearch({
             data-location={defaultLocation || undefined}
             data-min-price={defaultMinPrice || undefined}
             data-max-price={defaultMaxPrice || undefined}
+            data-foreclosure={foreclosure ? "1" : undefined}
             data-open-houses={openHouses ? "true" : undefined}
             data-property-type={defaultPropertyType || undefined}
             style={{ width: "100%", maxWidth: "100%" }}
