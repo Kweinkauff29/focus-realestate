@@ -34,7 +34,7 @@ export default function SellWithUrsulaPage() {
 
     <section className="guide-answers" aria-labelledby="seller-examples">
       <h2 id="seller-examples">See how your property can be presented</h2>
-      <div className="resource-grid">
+      <div className="resource-grid resource-grid-pair">
         <article>
           <h3>A website dedicated to one home</h3>
           <p>See how a buyer can browse photos, read the property details, and get in touch from one page.</p>

@@ -31,7 +31,7 @@ export default function MarketUpdatePage() {
         ))}
       </dl>
       <p className="market-source">Bonita Springs–Estero submarket · October 2026 · <a href={source}>Coconut Coast Organization of REALTORS® report</a></p>
-      <div className="resource-grid">
+      <div className="resource-grid resource-grid-pair">
         <article>
           <h2>If you’re buying</h2>
           <p>Look at current listings and recent closings for the same property type and neighborhood. For a condo, compare the association costs and assessments alongside the asking price.</p>
