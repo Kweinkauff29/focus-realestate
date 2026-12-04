@@ -96,16 +96,18 @@ test("exports every known route and its shared client assets", async () => {
 });
 
 test("serves restored blog content, testimonials and listing destinations", async () => {
-  const [blog, reviews, openHouses, listing] = await Promise.all([
+  const [blog, reviews, openHouses, openHouseAlias, listing] = await Promise.all([
     readFile(new URL("21530-strada-nuova-cir-215-estero-fl-33928-700000.html", outputRoot), "utf8"),
     readFile(new URL("testimonials-page.html", outputRoot), "utf8"),
     readFile(new URL("open-houses-page.html", outputRoot), "utf8"),
+    readFile(new URL("idx/search/homes-for-sale/any/any+_open.html", outputRoot), "utf8"),
     readFile(new URL("idx/listing/featured/303740109/24970-Goldcrest-Dr-Bonita-Springs-FL-34134.html", outputRoot), "utf8"),
   ]);
   assert.match(blog, /second-floor courtyard residence/);
   assert.match(blog, /src="\/assets\/legacy\/21530-listing-photo.webp"/);
   assert.equal([...reviews.matchAll(/<blockquote>/g)].length, 17);
   assert.match(openHouses, /data-open-houses="true"/);
+  assert.match(openHouseAlias, /content="0;url=\/open-houses-page"/);
   assert.match(listing, /ccor_listing=0e631fbda844eca0d0f6a7c24f449a0a/);
   assert.doesNotMatch([blog, reviews, openHouses, listing].join(""), /https?:[^" ]+ihouseprd/);
 });

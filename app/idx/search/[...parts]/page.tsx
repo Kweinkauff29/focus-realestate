@@ -15,6 +15,9 @@ export function generateStaticParams() {
 
 export default async function LegacyIdxSearch({ params }: { params: Promise<{ parts: string[] }> }) {
   const { parts } = await params;
-  const search = searchAliases.find((entry) => entry.parts.join("/") === parts.join("/")) ?? searchAliases[0];
+  const search = searchAliases.find((entry) =>
+    entry.parts.length === parts.length &&
+    entry.parts.every((part, index) => part === parts[index] || encodeURIComponent(part) === parts[index]),
+  ) ?? searchAliases[0];
   return <StaticAlias href={search.href} label={search.label} />;
 }
