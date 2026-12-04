@@ -94,6 +94,13 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="site-width guide-answers" aria-label="Local real estate resources">
+          <div className="resource-grid">
+            <article><h2>Selling your home?</h2><p>See how Ursula prices and presents a property, and ask for a plan for yours.</p><a href={sitePath("/sell-with-ursula")}>Sell with Ursula →</a></article>
+            <article><h2>Bonita Springs and Estero market update</h2><p>See the latest figures covered in our local report and what to look at before you buy or sell.</p><a href={sitePath("/bonita-springs-estero-market-update")}>Read the market update →</a></article>
+          </div>
+        </section>
+
         <section className="consultation-cta">
           <div className="site-width"><div><div className="eyebrow light">Let’s talk</div><h2>Contact us for a free consultation.<br />No obligation. No catch.</h2></div><a className="button white" href={sitePath("/contact-us")}>Contact Us</a></div>
         </section>

@@ -632,3 +632,87 @@ em { font-weight: 400; }
 .comparison-list dd {
   margin: .35rem 0 0;
 }
+
+.seller-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(140px, 240px);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+}
+
+.seller-intro img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+.community-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.community-comparison-grid > article {
+  border: 1px solid #dce5eb;
+  border-radius: 16px;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+.community-comparison-grid h2 {
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+}
+
+.community-comparison-grid a {
+  text-decoration: underline;
+}
+
+#pricing-plan {
+  scroll-margin-top: 2rem;
+}
+
+@media (max-width: 640px) {
+  .seller-intro,
+  .community-comparison-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .seller-intro img {
+    max-width: 180px;
+  }
+}
+
+.market-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem 1rem;
+}
+
+.market-metrics > div {
+  padding: 1.15rem;
+  border: 1px solid #dce5eb;
+  border-radius: 12px;
+}
+
+.market-metrics dd {
+  margin: .35rem 0 0;
+}
+
+.market-metrics strong {
+  display: block;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.market-metrics span,
+.market-source {
+  font-size: .9rem;
+}
+
+.market-update .resource-grid {
+  margin-top: 2rem;
+}
+
+@media (max-width: 780px) {
+  .market-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -37,6 +37,7 @@ export default function CommunityComparisonPage() {
       <li><a href={sitePath("/pelican-landing-homes-for-sale")}>See homes in Pelican Landing</a></li>
       <li><a href={sitePath("/the-colony-homes-for-sale")}>See homes in The Colony</a></li>
     </ul>
+    <p><a href={sitePath("/compare-southwest-florida-communities")}>Compare Bonita Bay and Shadow Wood too →</a></p>
     <a className="button dark" href={sitePath("/contact-us")}>Compare properties with Ursula</a>
   </PageShell>;
 }

@@ -19,6 +19,7 @@ export const navGroups: NavGroup[] = [
     label: "Listings",
     items: [
       { label: "Team Listings", href: "/office-listings" },
+      { label: "Sell with Ursula", href: "/sell-with-ursula" },
       { label: "Sold Listings", href: "/sold-listings" },
       { label: "Team Sold Listings", href: "/office-sold-listings" },
       { label: "Open Houses", href: "/open-houses-page" },
@@ -59,6 +60,7 @@ export const navGroups: NavGroup[] = [
   {
     label: "Area Info",
     items: [
+      { label: "Compare Communities", href: "/compare-southwest-florida-communities" },
       { label: "Pelican Landing", href: "/pelican-landing-area-info" },
       { label: "The Colony", href: "/the-colony-area-info" },
       { label: "Bonita Bay", href: "/bonita-bay-area-info" },
@@ -70,6 +72,7 @@ export const navGroups: NavGroup[] = [
     label: "Resources",
     items: [
       { label: "Buyer/Seller Info", href: "/buyerseller-info" },
+      { label: "Local Market Update", href: "/bonita-springs-estero-market-update" },
       { label: "International Buyers", href: "/international-buyers" },
       { label: "Beratung auf Deutsch", href: "/de/immobilien-in-florida" },
       { label: "Dream Home Finder", href: "/dream-home-finder" },

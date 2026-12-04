@@ -129,3 +129,24 @@ test("publishes matching bilingual URLs, profile data, and a crawlable sitemap",
   assert.doesNotMatch(sitemap, /<loc>[^<]+\/(?:account|idx\/|homes-for-sale-in-bonita-springs-fl-under-350000)/);
   assert.match(robots, /Sitemap: https?:\/\/ursulaweinkauff\.com\/sitemap\.xml/);
 });
+
+test("links seller inquiries, community comparisons, monthly data and German consultation requests", async () => {
+  const [seller, german, comparison, market, sitemap] = await Promise.all([
+    "sell-with-ursula.html",
+    "de/immobilien-in-florida.html",
+    "compare-southwest-florida-communities.html",
+    "bonita-springs-estero-market-update.html",
+    "sitemap.xml",
+  ].map((file) => readFile(new URL(file, outputRoot), "utf8")));
+
+  assert.match(seller, /href="#pricing-plan"/);
+  assert.match(seller, /name="kind" value="valuation"/);
+  assert.match(seller, /property\/ursula-weinkauff\/24970-goldcrest-drive/);
+  assert.match(german, /mailto:Ursula@Focus-RealEstate\.com\?subject=Beratung/);
+  assert.match(german, /Checkliste vor Ihrer Reise nach Florida/);
+  assert.match(comparison, /Shadow Wood at The Brooks/);
+  assert.match(comparison, /thecommonsclub\.com\/membership/);
+  assert.match(market, /October 2026/);
+  assert.match(market, /\$525,500/);
+  assert.match(sitemap, /\/bonita-springs-estero-market-update<\/loc>/);
+});

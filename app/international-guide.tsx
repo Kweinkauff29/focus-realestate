@@ -12,7 +12,15 @@ const copy = {
     intro: "Ursula Weinkauff has worked in Southwest Florida real estate since 1996. A German-American broker associate with Focus Group by Local Real Estate, she helps buyers and sellers through the process in German and English.",
     heading: "Buying a home in Florida from abroad",
     alternate: "Auf Deutsch lesen",
-    contact: "Talk with Ursula",
+    contact: "Request a consultation with Ursula",
+    phone: "Call Ursula",
+    checklistHeading: "Before you book your Florida trip",
+    checklist: [
+      "Share your travel dates and how you would use the property, such as a seasonal home or a year-round residence.",
+      "Set a budget that includes insurance, association fees and ongoing costs. Tell Ursula whether you plan to pay cash or finance.",
+      "Choose two or three areas and prioritize what you want to see in person, such as the neighborhood, building or beach access.",
+      "Ask about association documents and showing requirements before setting the itinerary. Leave time to revisit your top choices.",
+    ],
     questions: [
       ["Can I start a home search from abroad?", "Yes. Start with a call to discuss your budget, travel dates and how you plan to use the property. Ursula can help narrow the search and arrange tours. If you plan to finance, speak with a lender familiar with international buyers before making an offer."],
       ["What should I check before buying a condo or a home in an association?", "Ask about association fees, reserves, recent or planned assessments, insurance coverage and rental rules. Request the documents for the specific property, since rules can differ within the same community."],
@@ -28,7 +36,15 @@ const copy = {
     intro: "Ursula Weinkauff ist deutsch-amerikanische Immobilienmaklerin und seit 1996 in Südwestflorida tätig. Mit der Focus Group by Local Real Estate begleitet sie Käufer und Verkäufer auf Deutsch und Englisch.",
     heading: "Ein Haus oder eine Wohnung in Florida vom Ausland aus kaufen",
     alternate: "Read in English",
-    contact: "Mit Ursula sprechen",
+    contact: "Beratung auf Deutsch anfragen",
+    phone: "Ursula anrufen",
+    checklistHeading: "Checkliste vor Ihrer Reise nach Florida",
+    checklist: [
+      "Teilen Sie Ursula Ihre Reisedaten mit und überlegen Sie, wie Sie die Immobilie nutzen möchten, etwa als Zweitwohnsitz oder ganzjährig.",
+      "Planen Sie neben dem Kaufpreis auch Versicherung, laufende Kosten und Beiträge der Eigentümergemeinschaft ein. Klären Sie vorab, ob Sie bar zahlen oder finanzieren möchten.",
+      "Wählen Sie zwei oder drei Orte aus und notieren Sie, was Sie vor Ort prüfen möchten, etwa die Wohnanlage, die Umgebung oder den Strandzugang.",
+      "Fragen Sie nach den Unterlagen der Eigentümergemeinschaft und den Voraussetzungen für Besichtigungen. Planen Sie Zeit für einen zweiten Besuch Ihrer Favoriten ein.",
+    ],
     questions: [
       ["Kann ich die Immobiliensuche vom Ausland aus beginnen?", "Ja. Im ersten Gespräch klären wir Ihr Budget, Ihre Reisepläne und wie Sie die Immobilie nutzen möchten. Ursula hilft bei der Vorauswahl und organisiert Besichtigungen. Wenn Sie eine Finanzierung planen, sprechen Sie vor dem ersten Kaufangebot mit einem Kreditgeber, der Erfahrung mit internationalen Käufern hat."],
       ["Was sollte ich bei einer Eigentumswohnung oder in einer Wohnanlage prüfen?", "Fragen Sie nach laufenden Beiträgen, Rücklagen, geplanten Sonderumlagen, dem Versicherungsschutz und den Vermietungsregeln. Lassen Sie sich die Unterlagen für das konkrete Objekt geben. Die Regeln können sich selbst innerhalb einer Anlage unterscheiden."],
@@ -51,11 +67,16 @@ export function InternationalGuide({ language }: { language: "en" | "de" }) {
   return <PageShell title={guide.title} language={language}>
     <a className="text-link" lang={alternate} hrefLang={alternate} href={sitePath(internationalBuyerPaths[alternate])}>{guide.alternate}</a>
     <p className="lead">{guide.intro}</p>
-    <a className="button dark" href="tel:+12392972777">{guide.contact} · 239-297-2777</a>
+    <a className="button dark" href={`mailto:Ursula@Focus-RealEstate.com?subject=${encodeURIComponent(guide.contact)}`}>{guide.contact}</a>
+    <p><a className="text-link" href="tel:+12392972777">{guide.phone} · +1 239-297-2777</a></p>
     <section className="guide-answers">
       <h2>{guide.heading}</h2>
       {guide.questions.map(([question, answer]) => <section key={question}><h3>{question}</h3><p>{answer}</p></section>)}
       <p><a className="text-link" href={germanGuide}>{guide.source}</a></p>
+    </section>
+    <section className="guide-answers">
+      <h2>{guide.checklistHeading}</h2>
+      <ol>{guide.checklist.map((item) => <li key={item}>{item}</li>)}</ol>
     </section>
     <section className="guide-answers">
       <h2>{guide.communities}</h2>

@@ -278,6 +278,7 @@ function AboutPage() {
           <h2>Past work and client experiences</h2>
           <ul className="guide-links">
             <li><a href={sitePath("/sold-listings")}>Past transactions and property features</a></li>
+            <li><a href={sitePath("/sell-with-ursula")}>Sell with Ursula</a></li>
             <li><a href={sitePath("/testimonials-page")}>Client testimonials</a></li>
             <li><a href={sitePath("/international-buyers")}>Guide for international buyers</a></li>
             <li><a href={agentProfile}>Ursula’s Realtor.com® profile</a></li>
@@ -409,23 +410,48 @@ function BlogArticle({ post }: { post: (typeof blogPosts)[string] }) {
   </PageShell>;
 }
 
+const selectedSales = [
+  {
+    address: "21548 Cascina Drive, Estero",
+    description: "Ursula and Kristin Boyle are credited as co-listing agents for this Villa Palmeras home, which closed in August 2025.",
+    source: "https://www.redfin.com/FL/Estero/21548-Cascina-Dr-33928/home/67706045",
+    sourceName: "Redfin listing and sale history",
+  },
+  {
+    address: "24893 Valdez Court, Bonita Springs",
+    description: "Public transaction history credits Ursula as the seller’s agent when the home closed in April 2024 and as the buyer’s agent when it sold again in September 2025.",
+    source: "https://www.homes.com/property/24893-valdez-ct-bonita-springs-fl/w2ser29y2smqg/",
+    sourceName: "Homes.com transaction history",
+  },
+  {
+    address: "23540 Via Veneto Boulevard, Unit 204, Bonita Springs",
+    description: "This condo appears in Ursula’s reported transaction history. The property record shows a December 2025 closing.",
+    source: "https://www.edinarealty.com/homes-for-sale/23540-via-via-veneto-boulevard-204-bonita-springs-fl-34134-225079056",
+    sourceName: "Brokerage property record",
+  },
+];
+
 function PastWork() {
   const feature = "/21530-strada-nuova-cir-215-estero-fl-33928-700000";
-  return <PageShell title="Ursula Weinkauff’s Past Real Estate Work">
-    <p className="lead">A few of the past transactions reported on Ursula’s professional profile and a look back at a property she featured in Estero.</p>
+  return <PageShell title="Ursula Weinkauff’s Past Real Estate Work" fullWidth>
+    <p className="lead">Selected transactions in Bonita Springs and Estero, plus a look back at a property Ursula featured in Genova.</p>
     <h2>Selected past transactions</h2>
-    <ul>
-      <li>23540 Via Veneto Boulevard, Unit 204, Bonita Springs · December 2025</li>
-      <li>24893 Valdez Court, Bonita Springs · September 2025</li>
-      <li>21548 Cascina Drive, Estero · August 2025</li>
-    </ul>
+    <div className="resource-grid">
+      {selectedSales.map((sale) => (
+        <article key={sale.address}>
+          <h3>{sale.address}</h3>
+          <p>{sale.description}</p>
+          <a href={sale.source}>{sale.sourceName} →</a>
+        </article>
+      ))}
+    </div>
     <p><a className="text-link" href={agentProfile}>View reported sales on Ursula’s Realtor.com® profile →</a></p>
     <section className="guide-answers">
       <h2>From the property archive</h2>
       <img className="legacy-article-image" src={sitePath("/assets/legacy/21530-listing-photo.webp")} alt="21530 Strada Nuova Circle in Genova, Estero" loading="lazy" />
       <p><a className="text-link" href={sitePath(feature)}>Read Ursula’s 2023 feature on 21530 Strada Nuova Circle →</a></p>
     </section>
-    <a className="button dark" href={sitePath("/free-market-analysis")}>Ask Ursula about your property</a>
+    <a className="button dark" href={sitePath("/sell-with-ursula")}>See how Ursula can help sell your property</a>
   </PageShell>;
 }
 
