@@ -24,7 +24,7 @@ export default async function LegacyListingDetail({ params }: { params: Promise<
   const listing = legacyListings.find((entry) => entry.parts[1] === parts[1]);
   if (listing?.key) {
     return <StaticAlias
-      href={`https://sneak-idx-worker.bonitaspringsrealtors.workers.dev/portal?site=ursula-weinkauff&ccor_listing=${listing.key}`}
+      href={`https://sneak-idx-worker.bonitaspringsrealtors.workers.dev/portal/ursula-weinkauff?ccor_listing=${listing.key}`}
       label={`View ${listing.title}`}
     />;
   }
