@@ -4,6 +4,7 @@ import { CommunityExplorer } from "./community-explorer";
 import { TestimonialsCarousel, WeatherStrip } from "./home-widgets";
 import { IdxQuickSearch, IdxSearch } from "./idx-search";
 import { sitePath } from "./site-path";
+import { MastheadVideo } from "./masthead-video";
 
 export const metadata = pageMetadata(
   "/",
@@ -27,7 +28,7 @@ export default function Home() {
               <a className="button outline dark-outline" href={sitePath("/sell-with-ursula")}>Sell with Ursula</a>
             </div>
           </div>
-          <img className="masthead-photo" src={sitePath("/assets/hero-southwest-florida.jpg")} alt="Palm trees surrounding a Southwest Florida home" fetchPriority="high" />
+          <MastheadVideo />
         </section>
 
         <section className="search-weather site-width" id="property-search" aria-label="Property search and local weather">
