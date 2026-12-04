@@ -81,6 +81,7 @@ test("exports every known route and its shared client assets", async () => {
     access(new URL("about-us.html", outputRoot)),
     access(new URL("contact-us.html", outputRoot)),
     access(new URL("idx/search/properties.html", outputRoot)),
+    access(new URL("idx/search/homes-for-sale/any/any+_open.html", outputRoot)),
     access(
       new URL(
         "idx/listing/featured/303628758/347-Piper-Ave-Lehigh-Acres-FL-33974.html",
