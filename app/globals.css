@@ -91,9 +91,9 @@ em { font-weight: 400; }
 .weather-card::after { right: -22px; bottom: -30px; width: 110px; height: 110px; background: rgba(255,255,255,.14); }
 .weather-strip:hover .weather-card { transform: scale(.965); opacity: .9; }
 .weather-strip .weather-card:hover { z-index: 3; min-height: 146px; transform: scale(1.055) translateY(-4px); opacity: 1; box-shadow: 0 28px 54px rgba(15,23,42,.2); }
-.weather-card--clear-day { background: linear-gradient(135deg, #ffef00, #ffd200 40%, #ffb703); }
-.weather-card--partly-cloudy-day { background: linear-gradient(135deg, #ffd500, #ffbf00 42%, #4f8dff); }
-.weather-card--cloudy-day, .weather-card--fog-day { background: linear-gradient(135deg, #a7c0d6, #8fb4c2 50%, #7ba9bf); }
+.weather-card--clear-day { color: var(--ink); background: linear-gradient(135deg, #ffef00, #ffd200 40%, #ffb703); }
+.weather-card--partly-cloudy-day { color: var(--ink); background: linear-gradient(135deg, #ffd500, #ffbf00 42%, #4f8dff); }
+.weather-card--cloudy-day, .weather-card--fog-day { color: var(--ink); background: linear-gradient(135deg, #a7c0d6, #8fb4c2 50%, #7ba9bf); }
 .weather-card--rain-day, .weather-card--drizzle-day { background: linear-gradient(135deg, #3ed4ff, #2093e5 52%, #7d2cff); }
 .weather-card--storm-day { background: linear-gradient(135deg, #24c5e8, #1870cf 48%, #6b10b7); }
 .weather-card--clear-night { background: linear-gradient(135deg, #d9dde6, #6e86b0 52%, #020b50); }

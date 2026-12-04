@@ -83,19 +83,6 @@
   scroll-margin-top: 24px;
 }
 .home-page .weather-strip { padding-inline: 0; gap: 10px; }
-.home-page .weather-card {
-  min-height: 0;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  color: var(--ink);
-  background: var(--editorial-surface);
-  box-shadow: none;
-}
-.home-page .weather-card::before, .home-page .weather-card::after { display: none; }
-.home-page .weather-card:hover { min-height: 0; box-shadow: var(--shadow); }
-.home-page .weather-bottom { margin-top: 7px; }
-.home-page .weather-details { border-color: var(--line); }
 .featured-section { border-block: 1px solid var(--line); padding-block: clamp(42px, 6vw, 74px); }
 .featured-account { margin: 19px 0 0; color: var(--muted); }
 .featured-account a, .international-links a { color: var(--coral); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
@@ -111,15 +98,16 @@
 .home-page .portrait-frame img { border-radius: 0; }
 .international-links { margin: 14px 0 0; }
 
-.coastal-feature {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: clamp(24px, 5vw, 68px);
-  align-items: center;
-  padding-block: 24px 60px;
-}
-.coastal-feature img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 58%; }
-.coastal-feature h2 { margin-bottom: 20px; }
+.scroll-scene { min-height: 330px; color: #fff; background-position: center; background-repeat: no-repeat; background-size: cover; background-attachment: fixed; }
+.scroll-scene-coast { background-image: var(--coast-background-image); background-position: center 48%; }
+.scroll-scene-sunset { background-image: var(--sunset-background-image); background-position: center 52%; }
+.scroll-scene-shade { display: grid; min-height: inherit; align-items: center; background: linear-gradient(90deg, rgba(7,18,24,.76), rgba(7,18,24,.26) 64%, rgba(7,18,24,.16)); }
+.scroll-scene-sunset .scroll-scene-shade { background: linear-gradient(90deg, rgba(7,18,24,.12), rgba(7,18,24,.28) 42%, rgba(7,18,24,.78)); }
+.scroll-scene-content { padding-block: 62px; }
+.scroll-scene-content.align-right { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.scroll-scene-content h2 { max-width: 650px; margin-bottom: 25px; font-size: clamp(2.2rem, 4.5vw, 4.25rem); text-shadow: 0 3px 24px rgba(0,0,0,.35); }
+.scroll-scene-content .button { min-width: 175px; }
+
 .community-section {
   padding-block: clamp(44px, 6vw, 76px);
   border-block: 1px solid var(--line);
@@ -136,6 +124,7 @@
 .consultation-cta { background: var(--charcoal); }
 
 @media (max-width: 840px) {
+  .scroll-scene { min-height: 290px; background-attachment: scroll; }
   .home-masthead { grid-template-columns: 1fr; gap: 25px; }
   .masthead-copy h1 { max-width: 16ch; }
   .masthead-photo { max-height: 400px; }
@@ -147,7 +136,7 @@
   .home-page .weather-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-page .story-layout { grid-template-columns: 1fr; }
   .home-page .portrait-frame { max-width: 210px; }
-  .coastal-feature { grid-template-columns: 1fr; }
+  .scroll-scene-content { padding-block: 46px; }
 }
 
 .mobile-menu .mobile-account {
@@ -156,4 +145,8 @@
   margin-bottom: 12px;
   border-bottom: 1px solid var(--line);
   font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-scene { background-attachment: scroll; }
 }

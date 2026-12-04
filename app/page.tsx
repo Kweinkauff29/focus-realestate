@@ -62,12 +62,13 @@ export default function Home() {
           <TestimonialsCarousel />
         </section>
 
-        <section className="coastal-feature site-width">
-          <img src={sitePath("/assets/naples-pier-sunset-rolando-yera.webp")} alt="Sunset over the Gulf at Naples Pier" loading="lazy" />
-          <div>
-            <div className="eyebrow">Explore the coast</div>
-            <h2>More than a home.<br />A Southwest Florida lifestyle.</h2>
-            <a className="button outline dark-outline" href="#communities">Explore Communities</a>
+        <section className="scroll-scene scroll-scene-coast" aria-label="Southwest Florida coastal lifestyle">
+          <div className="scroll-scene-shade">
+            <div className="scroll-scene-content site-width">
+              <div className="eyebrow light">Live the coast</div>
+              <h2>More than a home.<br />A Southwest Florida lifestyle.</h2>
+              <a className="button white" href={sitePath("/homes-for-sale-in-bonita-springs-fl")}>Explore the Coast</a>
+            </div>
           </div>
         </section>
 
@@ -75,6 +76,16 @@ export default function Home() {
           <div className="site-width">
             <div className="section-heading"><h2>Discover Southwest Florida</h2><p>Choose an area, then narrow the search by price.</p></div>
             <CommunityExplorer />
+          </div>
+        </section>
+
+        <section className="scroll-scene scroll-scene-sunset" aria-label="Southwest Florida local real estate expertise">
+          <div className="scroll-scene-shade">
+            <div className="scroll-scene-content site-width align-right">
+              <div className="eyebrow light">Rooted in Southwest Florida</div>
+              <h2>Local knowledge.<br />Global connections.</h2>
+              <a className="button white" href={sitePath("/about-us")}>Meet Ursula &amp; Her Team</a>
+            </div>
           </div>
         </section>
 
@@ -86,7 +97,7 @@ export default function Home() {
         </section>
 
         <section className="consultation-cta">
-          <div className="site-width"><h2>Local knowledge.<br />Global connections.</h2><a className="button white" href={sitePath("/contact-us")}>Contact Ursula</a></div>
+          <div className="site-width"><h2>Contact us for a free consultation.</h2><a className="button white" href={sitePath("/contact-us")}>Contact Ursula</a></div>
         </section>
       </main>
       <SiteFooter />
