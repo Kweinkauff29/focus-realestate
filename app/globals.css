@@ -619,3 +619,16 @@ em { font-weight: 400; }
   font-weight: 700;
   text-decoration: underline;
 }
+
+.comparison-list > div {
+  padding-block: 1rem;
+  border-bottom: 1px solid #dce5eb;
+}
+
+.comparison-list dt {
+  font-weight: 700;
+}
+
+.comparison-list dd {
+  margin: .35rem 0 0;
+}

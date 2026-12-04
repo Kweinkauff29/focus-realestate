@@ -334,6 +334,7 @@ function AreaGuide({ guide }: { guide: AreaGuideData }) {
                 <p>Confirm which master and neighborhood associations serve the address. Ask for each association’s budget, rules, fee schedule and any planned assessments. A condo and a single-family home can have different obligations within the same community.</p>
                 <p>Check which amenities come with the property and which require a separate club membership. If you plan to rent, ask about minimum lease lengths, approval and limits on rentals before making an offer.</p>
                 <ul className="guide-links">
+                  <li><a href={sitePath("/pelican-landing-vs-the-colony")}>Compare Pelican Landing and The Colony</a></li>
                   <li><a href="https://www.pelicanlanding.com/">Pelican Landing Community Association</a></li>
                   <li><a href={sitePath(guide.name === "Pelican Landing" ? "/the-colony-area-info" : "/pelican-landing-area-info")}>{guide.name === "Pelican Landing" ? "Explore The Colony" : "Explore Pelican Landing"}</a></li>
                 </ul>
