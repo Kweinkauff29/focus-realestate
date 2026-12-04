@@ -22,11 +22,11 @@ export function TopBar() {
   );
 }
 
-export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+export function SiteHeader() {
   return (
     <>
       <TopBar />
-      <header className={overlay ? "site-header overlay" : "site-header"}>
+      <header className="site-header">
         <div className="site-width header-inner">
           <a className="brand" href={sitePath("/")} aria-label="Focus Group Local home">
             <img src={sitePath("/assets/focus-logo.png")} alt="Focus Group Local" />
@@ -48,6 +48,10 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           <details className="mobile-nav">
             <summary aria-label="Open navigation">Menu</summary>
             <div className="mobile-menu">
+              <div className="mobile-account">
+                <a href={sitePath("/account")}>Log In</a>
+                <a href={sitePath("/account?mode=signup")}>Sign Up</a>
+              </div>
               {navGroups.map((group) => (
                 <div key={group.label}>
                   {group.href ? <a href={sitePath(group.href)}>{group.label}</a> : <strong>{group.label}</strong>}
