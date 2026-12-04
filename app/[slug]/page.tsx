@@ -297,7 +297,31 @@ function TestimonialsPage() {
   return <PageShell title="Testimonials"><div className="testimonials-page">{testimonials.map((item) => <blockquote key={item.name}><p>“{item.quote}”</p><cite>{item.name}</cite></blockquote>)}</div></PageShell>;
 }
 
+const communityBuyerNotes: Record<string, { note: string; sourceName: string; sourceUrl: string }> = {
+  "Pelican Landing": {
+    note: "Ask which master and neighborhood associations serve the address and whether the amenities you want are included. For a condo, ask for the association budget, reserve information and any planned assessments.",
+    sourceName: "Pelican Landing Community Association",
+    sourceUrl: "https://www.pelicanlanding.com/",
+  },
+  "The Colony": {
+    note: "Confirm which amenities come with the home and which require separate club membership. If you plan to rent the property, ask for the building’s approval requirements, rental limits and minimum lease length.",
+    sourceName: "The Colony Foundation",
+    sourceUrl: "https://www.thecolonyfoundation.com/about",
+  },
+  "Bonita Bay": {
+    note: "Buying within the gates brings membership in the Community Association, which maintains the private beach park and other common amenities. Bonita Bay Club is a private club. Before comparing homes, ask for the master and neighborhood assessments and request current club membership information if you want to join.",
+    sourceName: "Bonita Bay Community Association",
+    sourceUrl: "https://www.bonitabayresidents.com/community-association",
+  },
+  "Bonita National": {
+    note: "Ask whether the specific property is deeded with golf or social membership and request current dues and transfer costs in writing. For a condo, ask for the building budget, insurance information and planned assessments as well.",
+    sourceName: "Bonita National Golf & Country Club",
+    sourceUrl: "https://www.bonitanationalgolfcc.com/",
+  },
+};
+
 function AreaGuide({ guide }: { guide: AreaGuideData }) {
+  const buyerNotes = communityBuyerNotes[guide.name];
   return (
     <div className="site-page">
       <SiteHeader />
@@ -330,15 +354,18 @@ function AreaGuide({ guide }: { guide: AreaGuideData }) {
                 </div>
               </article>
 
-              {(guide.name === "Pelican Landing" || guide.name === "The Colony") && <section className="guide-answers">
+              {buyerNotes && <section className="guide-answers">
                 <h2>What to ask before choosing a property</h2>
-                <p>Confirm which master and neighborhood associations serve the address. Ask for each association’s budget, rules, fee schedule and any planned assessments. A condo and a single-family home can have different obligations within the same community.</p>
-                <p>Check which amenities come with the property and which require a separate club membership. If you plan to rent, ask about minimum lease lengths, approval and limits on rentals before making an offer.</p>
+                <p>{buyerNotes.note}</p>
                 <ul className="guide-links">
-                  <li><a href={sitePath("/pelican-landing-vs-the-colony")}>Compare Pelican Landing and The Colony</a></li>
-                  <li><a href="https://www.pelicanlanding.com/">Pelican Landing Community Association</a></li>
-                  <li><a href={sitePath(guide.name === "Pelican Landing" ? "/the-colony-area-info" : "/pelican-landing-area-info")}>{guide.name === "Pelican Landing" ? "Explore The Colony" : "Explore Pelican Landing"}</a></li>
+                  {guide.listingsSlug && <li><a href={sitePath(`/${guide.listingsSlug}`)}>Browse current {guide.name} listings</a></li>}
+                  <li><a href={buyerNotes.sourceUrl}>{buyerNotes.sourceName}</a></li>
+                  {["Pelican Landing", "The Colony"].includes(guide.name) && <li><a href={sitePath("/pelican-landing-vs-the-colony")}>Compare Pelican Landing and The Colony</a></li>}
+                  <li><a href={sitePath("/bonita-springs-estero-market-update")}>Bonita Springs–Estero market update</a></li>
+                  <li><a href={sitePath("/sold-listings")}>See Ursula’s past Southwest Florida transactions</a></li>
                 </ul>
+                <p><a href={sitePath("/contact-us")}>Ask Ursula about a home or request a showing</a></p>
+                <p lang="de"><a href={sitePath("/de/immobilien-in-florida")}>Auf Deutsch beraten lassen</a> · Ursula hilft Ihnen gerne bei Fragen zum Kauf und zur Besichtigung.</p>
               </section>}
 
               <div className="area-info-subheading">
