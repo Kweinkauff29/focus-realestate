@@ -497,7 +497,7 @@ em { font-weight: 400; }
   .social-row a:nth-child(n+6) { display: none; }
   .hero { height: 540px; }
   .hero-copy { padding-top: 170px; }
-  .hero-copy h1 { font-size: 3rem; }
+  .hero-copy h1 { font-size: clamp(2rem, 8vw, 3rem); }
   .hero-copy p { font-size: .95rem; }
   .home-search { padding: 20px; }
   .search-row { grid-template-columns: 1fr; }
@@ -592,4 +592,30 @@ em { font-weight: 400; }
 
 .testimonials-page blockquote p {
   white-space: pre-line;
+}
+
+.guide-answers {
+  margin-block: clamp(2rem, 6vw, 3.5rem);
+}
+
+.guide-answers > section {
+  padding-block: 1rem;
+  border-bottom: 1px solid #dce5eb;
+}
+
+.guide-answers h3 {
+  font-size: 1.2rem;
+}
+
+.guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1.5rem;
+  list-style: none;
+  padding: 0;
+}
+
+.guide-links a {
+  font-weight: 700;
+  text-decoration: underline;
 }

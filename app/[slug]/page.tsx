@@ -4,6 +4,7 @@ import { ContactForm, PageShell, ProfileAside, SiteFooter, SiteHeader } from "..
 import { IdxSearch } from "../idx-search";
 import { legacySlugs, locations, testimonials } from "../site-data";
 import { sitePath } from "../site-path";
+import { agentProfile, pageMetadata, SearchData } from "../search-metadata";
 import { LegacyContent, RestoredSection, StaticAlias, legacyBlogPosts as blogPosts, legacyTopics } from "../legacy-content";
 
 type RouteProps = { params: Promise<{ slug: string }> };
@@ -24,6 +25,7 @@ const areaGuides: Record<string, AreaGuideData> = {
   "pelican-landing-area-info": {
     name: "Pelican Landing",
     seo: "Explore Pelican Landing homes for sale, Pelican Landing condos for sale, Pelican Landing real estate, and Pelican Landing waterfront homes in Bonita Springs, Florida.",
+    listingsSlug: "pelican-landing-homes-for-sale",
     facts: ["Bonita Springs, Florida", "2,300+ Acre Master-Planned Community", "Estero Bay Location", "34-Acre Private Beach Park", "12 Har-Tru Tennis Courts", "6 Pickleball Courts", "3 Championship Golf Courses"],
     english: "Pelican Landing in Bonita Springs, is a naturally beautiful community where residents have access to a one-of-a-kind Private Island Beach Park • Coconut Point Marina on Estero Bay with Sailing Center where residents can check out sailboats & kayaks, and enjoy complimentary sailing lessons • Canoe/Kayak Park • Community Center where residents gather to play games and socialize • Fitness Center • 2 Bocce Courts • 12 Tennis courts • 6 Pickleball courts • 3 fishing piers • Butterfly Garden, all nestled in amongst the protected nature preserve areas and there are 2 Country Clubs with three 18-hole golf courses between them. The community is also close to a variety of shopping, dining, and entertainment options, making it a popular choice for those looking for a peaceful and convenient place to call home. Whatever type of home you desire, from a cottage overlooking a golf course, a custom estate home to a high-rise condo overlooking the Gulf, you will find within Pelican Landing.",
     german: "Pelican Landing in Bonita Springs ist eine natürlich schöne Community, in der die Bewohner Zugang zu einem einzigartigen Privatinsel-Strandpark haben • Coconut Point Marina in der Estero Bay mit Segelzentrum, wo die Bewohner Segelboote und Kajaks ausleihen und kostenlos Segelunterricht genießen können • Kanu-/Kajakpark • Community Zentrum, in dem sich die Bewohner versammeln, um Spiele zu spielen und Kontakte zu knüpfen • Fitnesscenter • 2 Bocciaplätze • 12 Tennisplätze • 6 Pickleball-Plätze • 3 Boot Angelstege • Schmetterlingsgarten, alles eingebettet in die geschützten Naturschutzgebiete und es gibt 2 Country Clubs mit drei 18-Loch-Golfplätzen innnerhalb der Community. Pelican Landing liegt auch in der Nähe einer Vielzahl von Einkaufs-, Speise- und Unterhaltungsmöglichkeiten, was sie zu einer beliebten Wahl für diejenigen macht, die einen ruhigen und bequemen Ort suchen, in dem sie sich Zuhause fühlen können. Welche Art von Immobilie Sie sich auch immer wünschen, von einem Cottage mit Blick auf einen Golfplatz, einem luxuriösen Anwesen bis hin zu einer Eigentumswohnung in einem Hochhaus mit Blick auf den Golf, Sie werden in Pelican Landing fündig.",
@@ -36,6 +38,7 @@ const areaGuides: Record<string, AreaGuideData> = {
   "the-colony-area-info": {
     name: "The Colony",
     seo: "Explore The Colony at Pelican Landing homes for sale, The Colony condos for sale, The Colony high-rise condos, and The Colony real estate in Bonita Springs, Florida.",
+    listingsSlug: "the-colony-homes-for-sale",
     facts: ["Bonita Springs, Florida", "Phase II of Pelican Landing", "Developed by WCI", "Estero Bay Bay Club", "Beach Park Access", "Tennis & Pickleball", "High-Rise to Golf Villa Options"],
     english: "The Colony at Pelican Landing is an upscale gated community located in Bonita Springs, Florida. The community offers a range of amenities including golf, tennis, pickle ball, bay club, boating, kayak & canoe and a beach park. The Colony is known for its luxury homes, resort-style amenities, and its location near some of Southwest Florida's best shopping, dining, and entertainment.",
     german: "The Colony at Pelican Landing ist eine gehobene Community in Bonita Springs, Florida. Die Community bietet eine Reihe von Annehmlichkeiten, darunter Golf, Tennis, Pickle Ball, Bay Club, Bootfahren, Kajak und Kanu sowie einen Beach park. The Colony ist bekannt für seine luxuriösen Häuser, Annehmlichkeiten im Resort-Stil und seine Lage in der Nähe einiger der besten Einkaufsmöglichkeiten, Restaurants und Unterhaltungsmöglichkeiten im Südwesten Floridas.",
@@ -48,6 +51,7 @@ const areaGuides: Record<string, AreaGuideData> = {
   "bonita-bay-area-info": {
     name: "Bonita Bay",
     seo: "Explore Bonita Bay homes for sale, Bonita Bay condos for sale, Bonita Bay real estate, Bonita Bay luxury homes, Bonita Bay high-rise residences, and Bonita Bay waterfront lifestyle in Bonita Springs, Florida.",
+    listingsSlug: "bonita-bay-homes-for-sale",
     facts: ["Bonita Springs, Florida", "2,400-Acre Master-Planned Community", "Private Beach Access", "Bonita Bay Marina", "12 Miles of Recreational Paths", "Condos to Estate Homes", "Gated Luxury Lifestyle"],
     english: "Bonita Bay is a world class 2400 acre master-planned gated community in Bonita Springs, Florida. It is known for its luxurious homes, golf courses, marina, and diverse amenities, including tennis courts, beach clubs, and nature trails. The community offers a variety of Real Estate options, ranging from condominiums, villas, high-rise residences and single-family homes to custom estate homes. Bonita Bay is considered a top destination for those seeking an upscale, amenity-rich lifestyle in Southwest Florida.",
     german: "Bonita Bay ist eine erstklassige, 2400 Hektar große Community in Bonita Springs, Florida. Es ist bekannt für seine luxuriösen Häuser, Golfplätze, der Marina und verschiedene Annehmlichkeiten, darunter Tennisplätze, Beach Clubs und Naturpfade. Die Gemeinde bietet eine Vielzahl von Immobilienoptionen an, die von Eigentumswohnungen, Villen, Hochhäusern und Einfamilienhäusern bis hin zu luxuriösen Anwesen reichen. Bonita Bay gilt als Top-Reiseziel für diejenigen, die einen gehobenen, an Annehmlichkeiten reichen Lebensstil im Südwesten Floridas suchen.",
@@ -115,8 +119,22 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
   const { slug } = await params;
-  const title = blogPosts[slug]?.title || areaGuides[slug]?.name || humanize(slug);
-  return { title: `${title} | Ursula Weinkauff | Focus Group by Local Real Estate`, description: blogPosts[slug]?.description || `${title} — Southwest Florida real estate information and property search from Ursula Weinkauff and Focus Group by Local Real Estate.` };
+  const post = blogPosts[slug];
+  const guide = areaGuides[slug];
+  if (slug === "about-us") return pageMetadata(
+    "/about-us", "About Ursula Weinkauff | Southwest Florida REALTOR®",
+    "Meet Ursula Weinkauff, a German-American broker associate serving Southwest Florida since 1996. Real estate guidance in English and German.",
+  );
+  if (slug === "sold-listings") return pageMetadata(
+    "/sold-listings", "Ursula Weinkauff’s Past Real Estate Work | Southwest Florida",
+    "See selected past transactions and an original property feature from Ursula Weinkauff, broker associate at Focus Group by Local Real Estate.",
+  );
+  if (["home-page", "welcome", "our-agents", "our-office-listings", "our-office-listings-1"].includes(slug)) {
+    return { robots: { index: false, follow: true } };
+  }
+  const title = post?.title || (guide ? `${guide.name} Community Guide` : humanize(slug));
+  return pageMetadata(`/${slug}`, `${title} | Ursula Weinkauff`, post?.description || guide?.seo ||
+    `${title} with Focus Group by Local Real Estate, serving buyers and sellers in Southwest Florida.`);
 }
 
 const teamMembers = [
@@ -212,16 +230,17 @@ function AboutPage() {
 
   return (
     <PageShell title="About Ursula Weinkauff" fullWidth>
+      <SearchData kind="profile" />
       <div className="about-showcase">
         <section className="about-intro">
           <div className="about-intro-copy">
             <div className="eyebrow light">Local roots. Global perspective.</div>
             <h2>Experience that makes every move feel more personal.</h2>
-            <p className="about-lead">Ursula has served buyers, sellers and investors across Southwest Florida since 1996.</p>
+            <p className="about-lead">Ursula Weinkauff is a German-American broker associate with Focus Group by Local Real Estate. She has served buyers, sellers and investors in Southwest Florida since 1996, in English and German.</p>
             <p>Her longevity comes from local expertise, attentive service and the repeat and referral business of clients who value clear guidance. Ursula and her team work across all price ranges and property types throughout Bonita Springs, Estero, Naples, Fort Myers, Fort Myers Beach, Sanibel, Captiva and Cape Coral.</p>
             <div className="about-actions">
               <a className="button coral" href={sitePath("/contact-us")}>Start a Conversation</a>
-              <a className="about-text-link" href={sitePath("/meet-the-team")}>Meet the Team <span aria-hidden="true">→</span></a>
+              <a className="about-text-link" lang="de" hrefLang="de" href={sitePath("/de/immobilien-in-florida")}>Beratung auf Deutsch <span aria-hidden="true">→</span></a>
             </div>
           </div>
           <div className="about-portrait">
@@ -255,6 +274,15 @@ function AboutPage() {
           <RestoredSection slug="about-us" />
         </section>
 
+        <section className="guide-answers">
+          <h2>Past work and client experiences</h2>
+          <ul className="guide-links">
+            <li><a href={sitePath("/sold-listings")}>Past transactions and property features</a></li>
+            <li><a href={sitePath("/testimonials-page")}>Client testimonials</a></li>
+            <li><a href={sitePath("/international-buyers")}>Guide for international buyers</a></li>
+            <li><a href={agentProfile}>Ursula’s Realtor.com® profile</a></li>
+          </ul>
+        </section>
         <section className="about-cta">
           <div><div className="eyebrow light">Your next move</div><h2>Let&apos;s make it a confident one.</h2></div>
           <div><p>Call <a href="tel:2392972777">239-297-2777</a> or tell us what you are looking for.</p><a className="button white" href={sitePath("/contact-us")}>Contact Ursula</a></div>
@@ -279,7 +307,8 @@ function AreaGuide({ guide }: { guide: AreaGuideData }) {
             <header className="area-info-heading">
               <span className="area-info-eyebrow">Area Guide</span>
               <h1 className="area-info-title">{guide.name} <em>Overview</em></h1>
-              <p className="area-info-seo">{guide.seo}</p>
+              <p className="area-info-seo">A community guide from <a href={sitePath("/about-us")}>Ursula Weinkauff</a>, Southwest Florida broker associate.</p>
+              {guide.listingsSlug && <a className="button dark" href={sitePath(`/${guide.listingsSlug}`)}>See homes for sale in {guide.name}</a>}
               <div className="area-info-facts">
                 {guide.facts.map((fact) => <span key={fact}>{fact}</span>)}
               </div>
@@ -299,6 +328,16 @@ function AreaGuide({ guide }: { guide: AreaGuideData }) {
                   <p lang="de">{guide.german}</p>
                 </div>
               </article>
+
+              {(guide.name === "Pelican Landing" || guide.name === "The Colony") && <section className="guide-answers">
+                <h2>What to ask before choosing a property</h2>
+                <p>Confirm which master and neighborhood associations serve the address. Ask for each association’s budget, rules, fee schedule and any planned assessments. A condo and a single-family home can have different obligations within the same community.</p>
+                <p>Check which amenities come with the property and which require a separate club membership. If you plan to rent, ask about minimum lease lengths, approval and limits on rentals before making an offer.</p>
+                <ul className="guide-links">
+                  <li><a href="https://www.pelicanlanding.com/">Pelican Landing Community Association</a></li>
+                  <li><a href={sitePath(guide.name === "Pelican Landing" ? "/the-colony-area-info" : "/pelican-landing-area-info")}>{guide.name === "Pelican Landing" ? "Explore The Colony" : "Explore Pelican Landing"}</a></li>
+                </ul>
+              </section>}
 
               <div className="area-info-subheading">
                 <span>Market Snapshot</span>
@@ -362,10 +401,30 @@ function BlogIndex({ news = false }: { news?: boolean }) {
 function BlogArticle({ post }: { post: (typeof blogPosts)[string] }) {
   const bodyIncludesImage = post.image && post.body.includes(post.image);
   return <PageShell title={post.title} eyebrow={formatPostDate(post.date)}>
-    <p>By {post.author}</p>
+    <p>By <a href={sitePath("/about-us")}>{post.author}</a></p>
     {post.image && !bodyIncludesImage && <img className="legacy-article-image" src={sitePath(post.image)} alt="" />}
     <LegacyContent html={post.body} />
     <p><a href={sitePath("/my-blog")}>More from the Focus Group blog →</a></p>
+  </PageShell>;
+}
+
+function PastWork() {
+  const feature = "/21530-strada-nuova-cir-215-estero-fl-33928-700000";
+  return <PageShell title="Ursula Weinkauff’s Past Real Estate Work">
+    <p className="lead">A few of the past transactions reported on Ursula’s professional profile and a look back at a property she featured in Estero.</p>
+    <h2>Selected past transactions</h2>
+    <ul>
+      <li>23540 Via Veneto Boulevard, Unit 204, Bonita Springs · December 2025</li>
+      <li>24893 Valdez Court, Bonita Springs · September 2025</li>
+      <li>21548 Cascina Drive, Estero · August 2025</li>
+    </ul>
+    <p><a className="text-link" href={agentProfile}>View reported sales on Ursula’s Realtor.com® profile →</a></p>
+    <section className="guide-answers">
+      <h2>From the property archive</h2>
+      <img className="legacy-article-image" src={sitePath("/assets/legacy/21530-listing-photo.webp")} alt="21530 Strada Nuova Circle in Genova, Estero" loading="lazy" />
+      <p><a className="text-link" href={sitePath(feature)}>Read Ursula’s 2023 feature on 21530 Strada Nuova Circle →</a></p>
+    </section>
+    <a className="button dark" href={sitePath("/free-market-analysis")}>Ask Ursula about your property</a>
   </PageShell>;
 }
 
@@ -373,7 +432,8 @@ export default async function RoutePage({ params }: RouteProps) {
   const { slug } = await params;
   if (slug === "home-page" || slug === "welcome") return <StaticAlias href="/" label="Focus Group home" />;
   if (slug === "documents") return <PageShell title="Documents"><p>Contact Ursula to request property documents, disclosures, or buyer and seller resources.</p><a className="button dark" href={sitePath("/contact-us")}>Request a document</a></PageShell>;
-  if (slug === "sold-listings" || slug === "office-sold-listings") return <PageShell title={humanize(slug)}><p>Contact Ursula for past sales and comparable properties in Southwest Florida.</p><a className="button dark" href={sitePath("/free-market-analysis")}>Request a market analysis</a></PageShell>;
+  if (slug === "sold-listings") return <PastWork />;
+  if (slug === "office-sold-listings") return <PageShell title={humanize(slug)}><p>Contact Ursula for past sales and comparable properties in Southwest Florida.</p><a className="button dark" href={sitePath("/free-market-analysis")}>Request a market analysis</a></PageShell>;
   if (slug === "foreclosure-search") return <PageShell title="Foreclosure Search"><p>Contact Ursula to ask about current foreclosure opportunities in your search area.</p><p><a href={sitePath("/contact-us")}>Contact Focus Group →</a></p><p><a href={sitePath("/quick-search")}>Browse current listings →</a></p></PageShell>;
   if (["office-listings", "our-office-listings", "our-office-listings-1", "active-listings"].includes(slug)) {
     return <TeamListingsPage title={slug === "active-listings" ? "Active Listings" : undefined} />;

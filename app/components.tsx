@@ -97,7 +97,7 @@ export function ProfileAside() {
       <h2>Ursula<br />Weinkauff</h2>
       <p className="profile-kicker">and her Southwest FL<br />Real Estate Team</p>
       <p>Your bi-lingual Neighborhood Expert! I listen carefully to understand your real estate goals and work hard to create solutions that make sense for you.</p>
-      <div className="flag-row" aria-label="Languages">🇺🇸 🇩🇪 🇬🇧 🇨🇦</div>
+      <a className="text-link" lang="de" hrefLang="de" href={sitePath("/de/immobilien-in-florida")}>Beratung auf Deutsch</a>
       <a className="profile-phone" href="tel:2392972777">239-297-2777</a>
       <a className="button coral" href={sitePath("/contact-us")}>Contact Us</a>
       <div className="profile-links">
@@ -110,13 +110,13 @@ export function ProfileAside() {
   );
 }
 
-export function PageShell({ title, children, fullWidth = false, eyebrow }: { title: string; children: ReactNode; fullWidth?: boolean; eyebrow?: string }) {
+export function PageShell({ title, children, fullWidth = false, eyebrow, language }: { title: string; children: ReactNode; fullWidth?: boolean; eyebrow?: string; language?: string }) {
   return (
     <div className="site-page">
       <SiteHeader />
       <div className={fullWidth ? "site-width page-grid full" : "site-width page-grid"}>
         {!fullWidth && <ProfileAside />}
-        <main id="main-content" className="page-main">
+        <main id="main-content" className="page-main" lang={language}>
           {eyebrow && <div className="eyebrow">{eyebrow}</div>}
           <h1>{title}</h1>
           {children}
@@ -172,6 +172,7 @@ export function SiteFooter() {
           </div>
           <div>
             <h2>Connect</h2>
+            <a className="footer-link" lang="de" hrefLang="de" href={sitePath("/de/immobilien-in-florida")}>Beratung auf Deutsch</a>
             <div className="social-row footer-social">{socialLinks.map((item) => <a key={item.label} href={item.href} aria-label={item.label}>{item.short}</a>)}</div>
             <a className="footer-link" href={sitePath("/-/Home/privacy")}>Website Privacy</a>
             <p className="review-copy">If you have a moment, we would appreciate a review on Google.</p>

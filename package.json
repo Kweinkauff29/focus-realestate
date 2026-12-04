@@ -9,7 +9,7 @@
     "dev": "vinext dev",
     "build": "vinext build",
     "build:pages": "npm run build && npm run pages:prepare && npm run pages:verify",
-    "pages:prepare": "node scripts/prepare-pages.mjs",
+    "pages:prepare": "node scripts/prepare-pages.mjs && node scripts/write-search-files.mjs",
     "pages:verify": "node scripts/verify-pages.mjs",
     "start": "vinext start",
     "test": "npm run build:pages && node --test tests/rendered-html.test.mjs",

@@ -12,7 +12,7 @@ test("exports the production home page and GitHub Pages control files", async ()
     access(new URL("404.html", outputRoot)),
   ]);
 
-  assert.match(html, /<title>Ursula Weinkauff \| Focus Group by Local Real Estate/);
+  assert.match(html, /<title>Ursula Weinkauff \| Southwest Florida Real Estate/);
   assert.match(html, /id="sneak-idx-search-bar"/);
   assert.match(html, /data-site="ursulaweinkauff-com"/);
   assert.match(html, /data-widget="quick-search"/);
@@ -110,4 +110,22 @@ test("serves restored blog content, testimonials and listing destinations", asyn
   assert.match(openHouseAlias, /content="0;url=\/open-houses-page"/);
   assert.match(listing, /ccor_listing=0e631fbda844eca0d0f6a7c24f449a0a/);
   assert.doesNotMatch([blog, reviews, openHouses, listing].join(""), /https?:[^" ]+ihouseprd/);
+});
+
+test("publishes matching bilingual URLs, profile data, and a crawlable sitemap", async () => {
+  const [en, de, about, sitemap, robots] = await Promise.all(
+    ["international-buyers.html", "de/immobilien-in-florida.html", "about-us.html", "sitemap.xml", "robots.txt"]
+      .map((path) => readFile(new URL(path, outputRoot), "utf8")),
+  );
+  for (const html of [en, de]) {
+    assert.match(html, /hrefLang="en" href="https?:\/\/ursulaweinkauff\.com\/international-buyers"/);
+    assert.match(html, /hrefLang="de" href="https?:\/\/ursulaweinkauff\.com\/de\/immobilien-in-florida"/);
+  }
+  assert.match(de, /<main[^>]+lang="de"/);
+  assert.match(de, /Welche Kosten kommen zum Kaufpreis hinzu/);
+  assert.match(about, /"@type":"ProfilePage"/);
+  assert.match(about, /"knowsLanguage":\["en","de"\]/);
+  assert.match(sitemap, /<loc>https?:\/\/ursulaweinkauff\.com\/de\/immobilien-in-florida<\/loc>/);
+  assert.doesNotMatch(sitemap, /<loc>[^<]+\/(?:account|idx\/|homes-for-sale-in-bonita-springs-fl-under-350000)/);
+  assert.match(robots, /Sitemap: https?:\/\/ursulaweinkauff\.com\/sitemap\.xml/);
 });

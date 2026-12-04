@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
+import { pageMetadata, SearchData } from "./search-metadata";
 import { SiteFooter, SiteHeader } from "./components";
 import { CommunityExplorer } from "./community-explorer";
 import { TestimonialsCarousel, WeatherStrip } from "./home-widgets";
 import { IdxQuickSearch, IdxSearch } from "./idx-search";
 import { sitePath } from "./site-path";
 
-export const metadata: Metadata = {
-  title: "Ursula Weinkauff | Focus Group by Local Real Estate | Bonita Springs, FL",
-  description: "Search Southwest Florida homes with Ursula Weinkauff and Focus Group by Local Real Estate, serving Bonita Springs, Estero, Naples, Fort Myers and nearby communities.",
-};
+export const metadata = pageMetadata(
+  "/",
+  "Ursula Weinkauff | Southwest Florida Real Estate",
+  "Buy or sell a home in Bonita Springs, Estero, Naples or Fort Myers with Ursula Weinkauff. Live home search and local guidance in English and German.",
+);
 
 const actionCards = [
   { icon: "🔓", title: <>Unlock Your<br />Search</>, text: "Unlock the search interface so you can browse homes without restrictions or interruptions.", href: "/account" },
@@ -19,6 +20,7 @@ const actionCards = [
 export default function Home() {
   return (
     <div className="home-page">
+      <SearchData kind="home" />
       <section className="hero">
         <div className="hero-video" aria-hidden="true">
           <iframe src="https://www.youtube.com/embed/NlKOKuraqH4?rel=0&controls=0&showinfo=0&autoplay=1&loop=1&playlist=NlKOKuraqH4&mute=1&playsinline=1&fs=0" title="Southwest Florida aerial video" allow="autoplay; encrypted-media" />
@@ -27,7 +29,7 @@ export default function Home() {
         <div className="hero-header"><SiteHeader overlay /></div>
         <div className="hero-copy site-width">
           <div className="eyebrow light">Southwest Florida Real Estate</div>
-          <h1>Local expertise.<br />Global reach.</h1>
+          <h1>Southwest Florida real estate<br />with Ursula Weinkauff</h1>
           <p>Trusted guidance for buying and selling homes from Bonita Springs to Naples, Fort Myers and the islands.</p>
         </div>
       </section>
@@ -47,6 +49,7 @@ export default function Home() {
               <div className="portrait-frame home-portrait"><img src={sitePath("/assets/ursula.jpg")} alt="Portrait of Ursula Weinkauff" /></div>
             </div>
             <a className="text-link" href={sitePath("/about-us")}>Learn more about Ursula and her team →</a>
+            <p><a className="text-link" href={sitePath("/international-buyers")}>Buying from abroad?</a> <span aria-hidden="true">·</span> <a className="text-link" lang="de" hrefLang="de" href={sitePath("/de/immobilien-in-florida")}>Beratung auf Deutsch</a></p>
           </article>
           <TestimonialsCarousel />
         </section>

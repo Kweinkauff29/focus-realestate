@@ -70,6 +70,8 @@ export const navGroups: NavGroup[] = [
     label: "Resources",
     items: [
       { label: "Buyer/Seller Info", href: "/buyerseller-info" },
+      { label: "International Buyers", href: "/international-buyers" },
+      { label: "Beratung auf Deutsch", href: "/de/immobilien-in-florida" },
       { label: "Dream Home Finder", href: "/dream-home-finder" },
       { label: "FREE Market Analysis", href: "/free-market-analysis" },
       { label: "Mortgage Rates", href: "/mortgage-rates" },
