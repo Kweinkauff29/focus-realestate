@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import germanWorkerUrl from "./german-translation.worker?worker&url";
+import { sitePath } from "./site-path";
 
 const preferenceKey = "focus-site-language";
 const commonGerman: Readonly<Record<string, string>> = {
@@ -51,10 +52,13 @@ export function LanguageSwitch() {
   const [language, setLanguage] = useState<"en" | "de">("en");
   const [status, setStatus] = useState<"idle" | "working" | "failed">("idle");
   const worker = useRef<Worker | null>(null);
+  const request = useRef<AbortController | null>(null);
   const originals = useRef(new Map<Text, string>());
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   function stopWorker() {
+    request.current?.abort();
+    request.current = null;
     worker.current?.terminate();
     worker.current = null;
     clearTimeout(timeout.current);
@@ -68,8 +72,10 @@ export function LanguageSwitch() {
     document.documentElement.lang = "en";
   }
 
-  function showGerman() {
-    if (worker.current) return;
+  async function showGerman() {
+    if (request.current) return;
+    const operation = new AbortController();
+    request.current = operation;
     setLanguage("de");
     setStatus("working");
     const nodes = getText();
@@ -82,9 +88,20 @@ export function LanguageSwitch() {
         node.data = node.data.replace(source, () => localized);
       }
     }
+    for (const [source, targets] of nodes) {
+      if (!Object.hasOwn(commonGerman, source)) continue;
+      applyTranslation(source, targets, commonGerman[source]);
+      nodes.delete(source);
+    }
+    let dictionary: Record<string, string> = {};
+    try {
+      const response = await fetch(sitePath("/assets/website-de.json"), { signal: operation.signal });
+      if (response.ok) dictionary = await response.json();
+    } catch { /* The browser model also handles unpublished text. */ }
+    if (operation.signal.aborted) return;
     const blocks = [...nodes].flatMap(([source, targets]) => {
-      if (Object.hasOwn(commonGerman, source)) {
-        applyTranslation(source, targets, commonGerman[source]);
+      if (Object.hasOwn(dictionary, source) && typeof dictionary[source] === "string") {
+        applyTranslation(source, targets, dictionary[source]);
         return [];
       }
       const start = entries.length;
@@ -98,6 +115,16 @@ export function LanguageSwitch() {
       restoreEnglish();
       setLanguage("en");
       setStatus("failed");
+    }
+
+    function finish() {
+      document.documentElement.lang = "de";
+      setStatus("idle");
+      stopWorker();
+    }
+    if (entries.length === 0) {
+      finish();
+      return;
     }
 
     try {
@@ -120,9 +147,7 @@ export function LanguageSwitch() {
           }
           return;
         }
-        document.documentElement.lang = "de";
-        setStatus("idle");
-        stopWorker();
+        finish();
       };
       timeout.current = setTimeout(fail, 180000);
       translation.postMessage(entries);
