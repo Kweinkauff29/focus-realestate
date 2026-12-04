@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import "./globals.css";
 import { sitePath } from "./site-path";
+import { WebsiteAssistant } from "./website-assistant";
 
 import { siteOrigin } from "./search-config.mjs";
 
@@ -34,5 +35,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     "--footer-background-image": `url("${sitePath("/assets/footer-home.jpg")}")`,
   } as CSSProperties;
 
-  return <html lang="en"><body style={assetStyles}>{children}</body></html>;
+  return <html lang="en"><body style={assetStyles}>{children}<WebsiteAssistant /></body></html>;
 }
