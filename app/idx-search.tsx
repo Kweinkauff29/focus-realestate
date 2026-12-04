@@ -7,7 +7,7 @@ type SearchProps = {
   defaultLocation?: string;
   defaultMinPrice?: string;
   defaultMaxPrice?: string;
-  defaultStatus?: string;
+  openHouses?: boolean;
   defaultPropertyType?: string;
   showHeading?: boolean;
   featured?: boolean;
@@ -88,6 +88,7 @@ export function IdxSearch({
   defaultMinPrice = "",
   defaultMaxPrice = "",
   defaultPropertyType = "",
+  openHouses = false,
   showHeading = true,
   featured = false,
   grid = false,
@@ -119,6 +120,7 @@ export function IdxSearch({
     if (defaultLocation) script.setAttribute("data-location", defaultLocation);
     if (defaultMinPrice) script.setAttribute("data-min-price", defaultMinPrice);
     if (defaultMaxPrice) script.setAttribute("data-max-price", defaultMaxPrice);
+    if (openHouses) script.setAttribute("data-open-houses", "true");
     if (defaultPropertyType) script.setAttribute("data-property-type", defaultPropertyType);
     if (grid) {
       script.setAttribute("data-layout", "grid");
@@ -136,7 +138,7 @@ export function IdxSearch({
       script.remove();
       shell.querySelectorAll(".sneak-idx-widget-container, .sneak-idx-error").forEach((node) => node.remove());
     };
-  }, [defaultLocation, defaultMaxPrice, defaultMinPrice, defaultPropertyType, featured, grid, pinAgents, resultsPerPage, targetId]);
+  }, [defaultLocation, defaultMaxPrice, defaultMinPrice, defaultPropertyType, featured, grid, openHouses, pinAgents, resultsPerPage, targetId]);
 
   return (
     <section className={featured ? "idx-browser idx-browser-featured" : "idx-browser"} aria-labelledby={showHeading ? "idx-title" : undefined}>
@@ -172,6 +174,7 @@ export function IdxSearch({
             data-location={defaultLocation || undefined}
             data-min-price={defaultMinPrice || undefined}
             data-max-price={defaultMaxPrice || undefined}
+            data-open-houses={openHouses ? "true" : undefined}
             data-property-type={defaultPropertyType || undefined}
             style={{ width: "100%", maxWidth: "100%" }}
           />

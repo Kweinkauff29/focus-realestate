@@ -72,7 +72,11 @@ test("exports every known route and its shared client assets", async () => {
   const files = await readdir(outputRoot, { recursive: true });
   const htmlFiles = files.filter((file) => file.endsWith(".html"));
 
-  assert.equal(htmlFiles.length, 96);
+  const legacyPaths = JSON.parse(await readFile(new URL("./fixtures/legacy-sitemap.json", import.meta.url), "utf8"));
+  for (const legacyPath of legacyPaths) {
+    const outputPath = legacyPath === "/" ? "index.html" : `${legacyPath.slice(1)}.html`;
+    assert.ok(htmlFiles.includes(outputPath), `Missing legacy sitemap route ${legacyPath}`);
+  }
   await Promise.all([
     access(new URL("about-us.html", outputRoot)),
     access(new URL("contact-us.html", outputRoot)),
@@ -88,4 +92,19 @@ test("exports every known route and its shared client assets", async () => {
     access(new URL("assets/swfl-coast-aerial-alex-perez.webp", outputRoot)),
     access(new URL("assets/naples-pier-sunset-rolando-yera.webp", outputRoot)),
   ]);
+});
+
+test("serves restored blog content, testimonials and listing destinations", async () => {
+  const [blog, reviews, openHouses, listing] = await Promise.all([
+    readFile(new URL("21530-strada-nuova-cir-215-estero-fl-33928-700000.html", outputRoot), "utf8"),
+    readFile(new URL("testimonials-page.html", outputRoot), "utf8"),
+    readFile(new URL("open-houses-page.html", outputRoot), "utf8"),
+    readFile(new URL("idx/listing/featured/303740109/24970-Goldcrest-Dr-Bonita-Springs-FL-34134.html", outputRoot), "utf8"),
+  ]);
+  assert.match(blog, /second-floor courtyard residence/);
+  assert.match(blog, /src="\/assets\/legacy\/21530-listing-photo.webp"/);
+  assert.equal([...reviews.matchAll(/<blockquote>/g)].length, 17);
+  assert.match(openHouses, /data-open-houses="true"/);
+  assert.match(listing, /ccor_listing=0e631fbda844eca0d0f6a7c24f449a0a/);
+  assert.doesNotMatch([blog, reviews, openHouses, listing].join(""), /https?:[^" ]+ihouseprd/);
 });

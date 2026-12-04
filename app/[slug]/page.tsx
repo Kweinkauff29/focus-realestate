@@ -4,6 +4,7 @@ import { ContactForm, PageShell, ProfileAside, SiteFooter, SiteHeader } from "..
 import { IdxSearch } from "../idx-search";
 import { legacySlugs, locations, testimonials } from "../site-data";
 import { sitePath } from "../site-path";
+import { LegacyContent, RestoredSection, StaticAlias, legacyBlogPosts as blogPosts, legacyTopics } from "../legacy-content";
 
 type RouteProps = { params: Promise<{ slug: string }> };
 
@@ -84,15 +85,6 @@ const areaGuides: Record<string, AreaGuideData> = {
   },
 };
 
-const blogPosts: Record<string, { title: string; date: string; body: string[] }> = {
-  "my-post-2": { title: "My Post", date: "September 12, 2023", body: ["News and updates from Focus Group by Local Real Estate.", "Contact Ursula and her team for current Southwest Florida market guidance and local property opportunities."] },
-  "21530-strada-nuova-cir-215-estero-fl-33928-700000": { title: "21530 Strada Nuova Cir #215, Estero, FL 33928 — $700,000", date: "September 22, 2026", body: ["Discover sophisticated condominium living in the heart of Estero. This residence pairs generous interior space with convenient access to shopping, dining, entertainment and Southwest Florida’s beaches.", "For availability, showing information and the latest property details, contact Ursula Weinkauff and the Focus Group team."] },
-  "open-house-recommendation-for-buyers": { title: "Open House Recommendations for Buyers", date: "March 30, 2023", body: ["Open houses offer a useful first look, but a smart buyer arrives prepared. Take notes, look beyond finishes, ask about the age of major systems and pay attention to the surrounding neighborhood.", "When a property stands out, work with your buyer’s agent to review disclosures, comparable sales and the offer strategy before making a decision."] },
-  "real-estate-investing": { title: "Real Estate Investing", date: "March 29, 2023", body: ["Real estate can play an important role in a long-term investment strategy. The right property depends on your goals, time horizon, financing, anticipated maintenance and realistic rental assumptions.", "Our team helps investors compare locations, evaluate expenses and understand the Southwest Florida market before moving forward."] },
-  "my-post-1": { title: "Hidden Homeowner Costs", date: "June 20, 2017", body: ["A purchase price is only one part of homeownership. Buyers should also plan for insurance, property taxes, association fees, maintenance, utilities and future repairs.", "A detailed budget makes it easier to compare properties and choose a home that supports your broader financial plans."] },
-  "my-post": { title: "Florida State Business Tax", date: "October 2, 2016", body: ["Real estate rules and tax considerations can change. Consult qualified legal and tax professionals for advice specific to your situation.", "Our team can help connect you with experienced local professionals when a transaction requires specialized guidance."] },
-};
-
 function humanize(slug: string) {
   return slug.split("-").map((word) => word === "fl" ? "FL" : word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 }
@@ -112,10 +104,9 @@ function listingDefaults(slug: string) {
   else if (slug.includes("1000000-to-1500000")) { minPrice = "1000000"; maxPrice = "1500000"; }
   else if (slug.includes("1500000-to-2500000")) { minPrice = "1500000"; maxPrice = "2500000"; }
   else if (slug.startsWith("luxury")) minPrice = "2500000";
-  const status = slug.includes("sold") ? "Sold" : slug.includes("open-house") ? "Open House" : slug.includes("foreclosure") ? "Foreclosure" : slug.includes("active") ? "Active" : "";
   const propertyType = slug.includes("commercial") ? "Commercial" : "";
   const title = slug === "quick-search" ? "Quick Search" : slug === "advanced-search" ? "Advanced Search" : slug === "map-search" ? "Map Search" : humanize(slug).replace("Fl", "FL");
-  return { location, minPrice, maxPrice, status, propertyType, title };
+  return { location, minPrice, maxPrice, propertyType, title };
 }
 
 export function generateStaticParams() {
@@ -125,7 +116,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
   const { slug } = await params;
   const title = blogPosts[slug]?.title || areaGuides[slug]?.name || humanize(slug);
-  return { title: `${title} | Ursula Weinkauff | Focus Group by Local Real Estate`, description: `${title} — Southwest Florida real estate information and property search from Ursula Weinkauff and Focus Group by Local Real Estate.` };
+  return { title: `${title} | Ursula Weinkauff | Focus Group by Local Real Estate`, description: blogPosts[slug]?.description || `${title} — Southwest Florida real estate information and property search from Ursula Weinkauff and Focus Group by Local Real Estate.` };
 }
 
 const teamMembers = [
@@ -181,16 +172,19 @@ function TeamGrid() {
   );
 }
 
-function TeamPage() {
-  return <PageShell title="Meet The Team" fullWidth><TeamGrid /></PageShell>;
+function TeamPage({ profile = false }: { profile?: boolean }) {
+  return <PageShell title={profile ? "Contact Ursula" : "Meet the Team"} fullWidth>
+    {profile && <RestoredSection slug="meet-our-team" />}
+    <TeamGrid />
+  </PageShell>;
 }
 
-function TeamListingsPage() {
+function TeamListingsPage({ title = "Team Listings" }: { title?: string }) {
   return (
     <div className="site-page">
       <SiteHeader />
       <main id="main-content" className="site-width search-page team-listings-page">
-        <IdxSearch title="Team Listings" featured />
+        <IdxSearch title={title} featured />
         <section className="team-listings-bios" aria-labelledby="team-listings-team">
           <header className="section-heading">
             <div>
@@ -254,6 +248,11 @@ function AboutPage() {
               <article key={number}><span>{number}</span><div><h3>{title}</h3><p>{description}</p></div></article>
             ))}
           </div>
+        </section>
+
+        <section className="about-services-section legacy-about" aria-labelledby="about-experience">
+          <h2 id="about-experience">Our experience in Southwest Florida</h2>
+          <RestoredSection slug="about-us" />
         </section>
 
         <section className="about-cta">
@@ -331,36 +330,77 @@ function AreaGuide({ guide }: { guide: AreaGuideData }) {
 }
 
 function BuyerSellerInfo() {
-  return <PageShell title="Buyer / Seller Info"><p className="lead">Practical guidance for a confident Southwest Florida real estate move.</p><div className="resource-grid"><article><span>01</span><h2>For Buyers</h2><p>Define your goals, arrange financing, explore the market and build a clear offer strategy with a local advocate.</p><a href={sitePath("/dream-home-finder")}>Start your home search →</a></article><article><span>02</span><h2>For Sellers</h2><p>Understand the market, prepare the property, set an informed price and launch a thoughtful marketing plan.</p><a href={sitePath("/free-market-analysis")}>Request a market analysis →</a></article><article><span>03</span><h2>For Investors</h2><p>Compare returns, expenses, financing and local demand before selecting the right property and ownership plan.</p><a href={sitePath("/contact-us")}>Discuss your investment goals →</a></article></div></PageShell>;
+  const groups = [...new Set(Object.values(legacyTopics).map((topic) => topic.group))];
+  return <PageShell title="Buyer / Seller Info">
+    <p className="lead">Guidance for buying, selling, financing and closing on a home.</p>
+    <div className="resource-grid">
+      {groups.map((group) => <article key={group}>
+        <h2>{group}</h2>
+        <ul>{Object.entries(legacyTopics).filter(([, topic]) => topic.group === group).map(([href, topic]) =>
+          <li key={href}><a href={sitePath(href.replace(/\/$/, ""))}>{topic.title}</a></li>)}</ul>
+      </article>)}
+    </div>
+  </PageShell>;
 }
 
-function BlogIndex() {
-  return <PageShell title="Blog" fullWidth><div className="blog-grid">{Object.entries(blogPosts).map(([slug, post]) => <article className="blog-card" key={slug}><div className="blog-image" /><small>{post.date}</small><h2>{post.title}</h2><p>{post.body[0]}</p><a href={sitePath(`/${slug}`)}>Read more →</a></article>)}</div></PageShell>;
+function formatPostDate(date: string) {
+  return new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(date));
+}
+
+function BlogIndex({ news = false }: { news?: boolean }) {
+  return <PageShell title={news ? "Real Estate News" : "Blog"} fullWidth>
+    {news && <p><a href="https://www.nar.realtor/newsroom">Latest news from the National Association of REALTORS® →</a></p>}
+    <div className="blog-grid">{Object.entries(blogPosts).map(([slug, post]) => <article className="blog-card" key={slug}>
+      {post.image && <a href={sitePath(`/${slug}`)} aria-label={post.title}><img className="blog-image" src={sitePath(post.image)} alt="" loading="lazy" /></a>}
+      <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+      <h2><a href={sitePath(`/${slug}`)}>{post.title}</a></h2>
+      <p>{post.description}</p>
+    </article>)}</div>
+  </PageShell>;
 }
 
 function BlogArticle({ post }: { post: (typeof blogPosts)[string] }) {
-  return <PageShell title={post.title} eyebrow={post.date}><div className="article-hero" />{post.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}<hr /><h2>Ready to talk?</h2><p>Contact Focus Group by Local Real Estate for current information and guidance tailored to your goals.</p><a className="button dark" href={sitePath("/contact-us")}>Contact Ursula</a></PageShell>;
+  const bodyIncludesImage = post.image && post.body.includes(post.image);
+  return <PageShell title={post.title} eyebrow={formatPostDate(post.date)}>
+    <p>By {post.author}</p>
+    {post.image && !bodyIncludesImage && <img className="legacy-article-image" src={sitePath(post.image)} alt="" />}
+    <LegacyContent html={post.body} />
+    <p><a href={sitePath("/my-blog")}>More from the Focus Group blog →</a></p>
+  </PageShell>;
 }
 
 export default async function RoutePage({ params }: RouteProps) {
   const { slug } = await params;
-  if (slug === "office-listings") return <TeamListingsPage />;
+  if (slug === "home-page" || slug === "welcome") return <StaticAlias href="/" label="Focus Group home" />;
+  if (slug === "documents") return <PageShell title="Documents"><p>Contact Ursula to request property documents, disclosures, or buyer and seller resources.</p><a className="button dark" href={sitePath("/contact-us")}>Request a document</a></PageShell>;
+  if (slug === "sold-listings" || slug === "office-sold-listings") return <PageShell title={humanize(slug)}><p>Contact Ursula for past sales and comparable properties in Southwest Florida.</p><a className="button dark" href={sitePath("/free-market-analysis")}>Request a market analysis</a></PageShell>;
+  if (slug === "foreclosure-search") return <PageShell title="Foreclosure Search"><p>Contact Ursula to ask about current foreclosure opportunities in your search area.</p><p><a href={sitePath("/contact-us")}>Contact Focus Group →</a></p><p><a href={sitePath("/quick-search")}>Browse current listings →</a></p></PageShell>;
+  if (["office-listings", "our-office-listings", "our-office-listings-1", "active-listings"].includes(slug)) {
+    return <TeamListingsPage title={slug === "active-listings" ? "Active Listings" : undefined} />;
+  }
   if (listingPage(slug)) {
     const defaults = listingDefaults(slug);
-    return <div className="site-page"><SiteHeader /><main className="site-width search-page"><IdxSearch title={defaults.title} defaultLocation={defaults.location} defaultMinPrice={defaults.minPrice} defaultMaxPrice={defaults.maxPrice} defaultStatus={defaults.status} defaultPropertyType={defaults.propertyType} /></main><SiteFooter /></div>;
+    return <div className="site-page"><SiteHeader /><main className="site-width search-page"><IdxSearch title={defaults.title} defaultLocation={defaults.location} defaultMinPrice={defaults.minPrice} defaultMaxPrice={defaults.maxPrice} openHouses={slug === "open-houses-page"} defaultPropertyType={defaults.propertyType} /><RestoredSection slug={slug} /></main><SiteFooter /></div>;
   }
   if (slug === "about-us") return <AboutPage />;
-  if (slug === "meet-the-team" || slug === "meet-our-team") return <TeamPage />;
+  if (["meet-the-team", "meet-our-team", "our-agents"].includes(slug)) return <TeamPage profile={slug === "meet-our-team"} />;
   if (slug === "testimonials-page") return <TestimonialsPage />;
   if (areaGuides[slug]) return <AreaGuide guide={areaGuides[slug]} />;
-  if (slug === "contact-us") return <PageShell title="Contact Me"><p className="lead">Tell us how we can help. Ursula and the team will follow up personally.</p><div className="contact-details"><a href="tel:2392972777">☎ 239-297-2777</a><a href="mailto:Ursula@Focus-RealEstate.com">✉ Ursula@Focus-RealEstate.com</a></div><ContactForm /></PageShell>;
+  if (slug === "contact-us") return <PageShell title="Contact Ursula">
+    <p className="lead">Tell us how we can help. Ursula and the team will follow up personally.</p>
+    <div className="contact-details"><a href="tel:2392972777">239-297-2777</a><a href="mailto:Ursula@Focus-RealEstate.com">Ursula@Focus-RealEstate.com</a></div>
+    <div className="resource-grid">
+      <article><h2>Bonita Springs office</h2><p>24821 S. Tamiami Trail, Suite 2<br />Bonita Springs, FL 34134</p></article>
+      <article><h2>Naples office</h2><p>365 5th Avenue South<br />Naples, FL 34102</p></article>
+    </div>
+    <ContactForm />
+  </PageShell>;
   if (slug === "dream-home-finder") return <PageShell title="Dream Home Finder"><p className="lead">Tell us what you are looking for and we will help you find the right Southwest Florida property.</p><ContactForm kind="dream" /></PageShell>;
   if (slug === "free-market-analysis") return <PageShell title="FREE Market Analysis"><p className="lead">Want to know what your home is worth? Share a few details and we will prepare a local market analysis.</p><ContactForm kind="valuation" /></PageShell>;
   if (slug === "buyerseller-info") return <BuyerSellerInfo />;
   if (slug === "mortgage-rates") return <PageShell title="Mortgage Rates"><p className="lead">Mortgage rates vary by loan program, credit profile, down payment and market conditions.</p><div className="callout"><h2>Get a personalized quote</h2><p>For current rate and financing options, speak with a qualified mortgage professional. We can introduce trusted local lenders familiar with Southwest Florida transactions.</p><a className="button dark" href={sitePath("/contact-us")}>Ask for a lender introduction</a></div></PageShell>;
   if (slug === "welcome-to-southwest-florida") return <PageShell title="Welcome to Southwest Florida"><p className="lead">Sun, water, recreation and welcoming communities make Southwest Florida an exceptional place to call home.</p><div className="resource-grid"><article><h2>Coastal Living</h2><p>Explore Gulf beaches, boating, waterfront neighborhoods and island communities.</p></article><article><h2>Golf & Recreation</h2><p>Choose from private clubs, public courses, nature preserves and miles of trails.</p></article><article><h2>Connected Communities</h2><p>Enjoy dining, arts, shopping and easy access to Southwest Florida International Airport.</p></article></div></PageShell>;
-  if (slug === "real-estate-news") return <PageShell title="Real Estate News"><p className="lead">Market perspectives and local updates from Focus Group by Local Real Estate.</p><div className="blog-grid">{Object.entries(blogPosts).slice(0, 3).map(([postSlug, post]) => <article className="blog-card" key={postSlug}><small>{post.date}</small><h2>{post.title}</h2><p>{post.body[0]}</p><a href={sitePath(`/${postSlug}`)}>Read more →</a></article>)}</div></PageShell>;
-  if (slug === "my-blog") return <BlogIndex />;
+  if (slug === "real-estate-news" || slug === "my-blog") return <BlogIndex news={slug === "real-estate-news"} />;
   if (blogPosts[slug]) return <BlogArticle post={blogPosts[slug]} />;
   return <PageShell title={humanize(slug)}><p className="lead">This page has moved into the new Focus Group website experience while keeping its original address.</p><p>Use the navigation above to explore Southwest Florida listings, communities and resources, or contact the team for direct assistance.</p><a className="button dark" href={sitePath("/contact-us")}>Contact Us</a></PageShell>;
 }

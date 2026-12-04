@@ -173,6 +173,7 @@ export function SiteFooter() {
           <div>
             <h2>Connect</h2>
             <div className="social-row footer-social">{socialLinks.map((item) => <a key={item.label} href={item.href} aria-label={item.label}>{item.short}</a>)}</div>
+            <a className="footer-link" href={sitePath("/-/Home/privacy")}>Website Privacy</a>
             <p className="review-copy">If you have a moment, we would appreciate a review on Google.</p>
             <a className="button outline" href="https://g.page/r/Ca9XCCbfXiBaEBM/review">Leave a Review</a>
           </div>
