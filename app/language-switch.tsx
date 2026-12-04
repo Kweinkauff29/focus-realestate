@@ -5,11 +5,32 @@ import { useEffect, useRef, useState } from "react";
 import germanWorkerUrl from "./german-translation.worker?worker&url";
 
 const preferenceKey = "focus-site-language";
+const commonGerman: Readonly<Record<string, string>> = {
+  "Home": "Startseite",
+  "Listings": "Immobilien",
+  "Search": "Suche",
+  "Communities": "Wohnanlagen",
+  "Quick Search": "Schnellsuche",
+  "Advanced Search": "Erweiterte Suche",
+  "Map Search": "Kartensuche",
+  "Foreclosures": "Zwangsversteigerungen",
+  "Foreclosure Search": "Zwangsversteigerungen",
+  "Contact": "Kontakt",
+  "Contact Ursula": "Ursula kontaktieren",
+  "Email Us": "E-Mail schreiben",
+  "About Us": "Über uns",
+  "Log In": "Anmelden",
+  "Sign Up": "Registrieren",
+  "Menu": "Menü",
+  "Property Search": "Immobiliensuche",
+  "Find Your Southwest Florida Dream Home": "Finden Sie Ihr Traumhaus in Südwestflorida",
+};
 const exclude = "script,style,noscript,textarea,input,select,[translate=no],[lang=de],.area-info-panel-german,.idx-widget-shell";
 
 function getText() {
   const nodes = new Map<string, Text[]>();
-  for (const root of document.querySelectorAll(".top-bar,.site-header,main,footer")) {
+  const roots = ["main", ".top-bar", ".site-header", "footer"].flatMap(selector => [...document.querySelectorAll(selector)]);
+  for (const root of roots) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode as Text;
@@ -52,8 +73,24 @@ export function LanguageSwitch() {
     setLanguage("de");
     setStatus("working");
     const nodes = getText();
-    const blocks = [...nodes].map(([source, targets]) => ({ source, targets, parts: parts(source) }));
-    const entries = blocks.flatMap(block => block.parts);
+    const entries: string[] = [];
+    let nextBlock = 0;
+    function applyTranslation(source: string, targets: Text[], localized: string) {
+      for (const node of targets) {
+        if (!node.isConnected || node.data.trim() !== source) continue;
+        originals.current.set(node, node.data);
+        node.data = node.data.replace(source, () => localized);
+      }
+    }
+    const blocks = [...nodes].flatMap(([source, targets]) => {
+      if (Object.hasOwn(commonGerman, source)) {
+        applyTranslation(source, targets, commonGerman[source]);
+        return [];
+      }
+      const start = entries.length;
+      entries.push(...parts(source));
+      return [{ source, targets, start, end: entries.length }];
+    });
     const translations: string[] = [];
 
     function fail() {
@@ -76,18 +113,12 @@ export function LanguageSwitch() {
           data.translations.forEach((entry: string, index: number) => {
             translations[data.start + index] = entry;
           });
-          return;
-        }
-        let offset = 0;
-        for (const block of blocks) {
-          const end = offset + block.parts.length;
-          const localized = translations.slice(offset, end).join(" ");
-          offset = end;
-          for (const node of block.targets) {
-            if (!node.isConnected || node.data.trim() !== block.source) continue;
-            originals.current.set(node, node.data);
-            node.data = node.data.replace(block.source, () => localized);
+          const arrivedThrough = data.start + data.translations.length;
+          while (nextBlock < blocks.length && blocks[nextBlock].end <= arrivedThrough) {
+            const { source, targets, start, end } = blocks[nextBlock++];
+            applyTranslation(source, targets, translations.slice(start, end).join(" "));
           }
+          return;
         }
         document.documentElement.lang = "de";
         setStatus("idle");
