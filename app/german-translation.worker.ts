@@ -14,9 +14,11 @@ self.onmessage = async ({ data }: MessageEvent<string[]>) => {
   try {
     model ??= translator();
     const translate = await model;
+    // The pipeline accepts generation overrides, but its public type requires a full config.
+    const options = { max_new_tokens: 360, num_beams: 1 } as NonNullable<Parameters<typeof translate>[1]>;
     for (let start = 0; start < data.length; start += 4) {
       const source = data.slice(start, start + 4);
-      const result = await translate(source, { max_new_tokens: 360, num_beams: 1 });
+      const result = await translate(source, options);
       const translations = result.map((entry, index) => {
         const item = Array.isArray(entry) ? entry[0] : entry;
         return item?.translation_text || source[index];

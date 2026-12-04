@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 "use client";
 
 import { useEffect, useRef, useState } from "react";
