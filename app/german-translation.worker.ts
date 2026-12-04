@@ -3,6 +3,8 @@ import { env, pipeline } from "@huggingface/transformers";
 env.allowLocalModels = false;
 env.backends.onnx.wasm!.numThreads = 1;
 
+// OPUS-MT by the University of Helsinki (CC BY 4.0), using Xenova’s ONNX conversion.
+// https://huggingface.co/Helsinki-NLP/opus-mt-en-de
 const translator = () => pipeline("translation", "Xenova/opus-mt-en-de", {
   revision: "1ca130c44c4c5441ef16d48aae521a424ab644f7",
   dtype: "q4",
