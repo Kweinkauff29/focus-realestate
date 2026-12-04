@@ -392,8 +392,13 @@ em { font-weight: 400; }
 .designation-row img { width: auto; height: 34px; }
 
 @media (max-width: 1100px) {
-  .desktop-nav { gap: 12px; }
-  .nav-direct, .nav-trigger { font-size: .9rem; }
+  .desktop-nav { display: none; }
+  .mobile-nav { display: block; position: relative; }
+  .mobile-nav > summary { padding: 10px 14px; border: 1px solid currentColor; list-style: none; font-weight: 800; cursor: pointer; }
+  .mobile-menu { position: fixed; z-index: 100; inset: 160px 15px auto; max-height: calc(100vh - 180px); overflow: auto; padding: 22px; color: var(--ink); background: #fff; box-shadow: var(--shadow); }
+  .mobile-menu > div { display: grid; padding-bottom: 15px; }
+  .mobile-menu strong, .mobile-menu a { padding: 7px 3px; }
+  .mobile-menu a { color: #565d62; }
   .account-actions { display: none; }
   .community-grid { grid-template-columns: repeat(2, 1fr); }
   .team-grid { grid-template-columns: repeat(2, 1fr); }
@@ -409,13 +414,7 @@ em { font-weight: 400; }
 @media (max-width: 840px) {
   .site-width { width: min(100% - 30px, 1180px); }
   .top-contact a span { display: none; }
-  .desktop-nav { display: none; }
-  .mobile-nav { display: block; position: relative; }
-  .mobile-nav > summary { padding: 10px 14px; border: 1px solid currentColor; list-style: none; font-weight: 800; cursor: pointer; }
-  .mobile-menu { position: fixed; z-index: 100; inset: 160px 15px auto; max-height: calc(100vh - 180px); overflow: auto; padding: 22px; color: var(--ink); background: #fff; box-shadow: var(--shadow); }
-  .mobile-menu > div { display: grid; padding-bottom: 15px; }
-  .mobile-menu strong, .mobile-menu a { padding: 7px 3px; }
-  .mobile-menu a { color: #565d62; }
+  .mobile-menu { inset-block-start: 129px; }
   .site-header, .header-inner { min-height: 95px; }
   .brand { width: 165px; height: 90px; }
   .brand img { top: -24px; left: -70px; width: 300px; }
@@ -448,6 +447,7 @@ em { font-weight: 400; }
 
 @media (max-width: 600px) {
   .top-bar { height: 40px; }
+  .mobile-menu { inset-block-start: 135px; }
   .social-row { gap: 9px; }
   .social-row a:nth-child(n+6) { display: none; }
   .home-search { padding: 20px; }
