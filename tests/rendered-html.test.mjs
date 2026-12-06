@@ -40,8 +40,9 @@ test("configures team-only and pinned-agent IDX feeds", async () => {
     readFile(new URL("quick-search.html", outputRoot), "utf8"),
   ]);
 
-  assert.match(teamListings, /id="sneak-idx-featured"/);
-  assert.match(teamListings, /data-featured="true"/);
+  assert.match(teamListings, /id="sneak-idx-team"/);
+  assert.match(teamListings, /data-agent="633942,B3512909,B3233500,B3407388"/);
+  assert.doesNotMatch(teamListings, /data-featured="true"/);
   assert.doesNotMatch(teamListings, /data-pin-agents=/);
   assert.match(teamListings, /Meet the team behind the listings/);
   assert.match(teamListings, /Ursula Weinkauff/);

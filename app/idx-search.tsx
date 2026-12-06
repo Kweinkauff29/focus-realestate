@@ -12,7 +12,8 @@ type SearchProps = {
   foreclosure?: boolean;
   defaultPropertyType?: string;
   showHeading?: boolean;
-  featured?: boolean;
+  listingAgents?: string;
+  includePending?: boolean;
   grid?: boolean;
   pinAgents?: string;
   resultsPerPage?: number;
@@ -93,14 +94,15 @@ export function IdxSearch({
   openHouses = false,
   foreclosure = false,
   showHeading = true,
-  featured = false,
+  listingAgents,
+  includePending = false,
   grid = false,
   pinAgents = TEAM_AGENT_IDS,
   resultsPerPage = 4,
 }: SearchProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const [embedState, setEmbedState] = useState<"checking" | "preview" | "error">("checking");
-  const targetId = grid ? "sneak-idx-grid" : featured ? "sneak-idx-featured" : "sneak-idx-pinned";
+  const targetId = grid ? "sneak-idx-grid" : listingAgents ? "sneak-idx-team" : "sneak-idx-pinned";
 
   useEffect(() => {
     const shell = shellRef.current;
@@ -119,7 +121,7 @@ export function IdxSearch({
     script.setAttribute("data-site", "ursula-weinkauff");
     script.setAttribute("data-widget", "search");
     script.setAttribute("data-target", `#${targetId}`);
-    if (!grid) script.setAttribute("data-params", `results_per_page=${resultsPerPage}`);
+    if (!grid) script.setAttribute("data-params", `results_per_page=${resultsPerPage}${includePending ? "&status=All" : ""}`);
     if (defaultLocation) script.setAttribute("data-location", defaultLocation);
     if (defaultMinPrice) script.setAttribute("data-min-price", defaultMinPrice);
     if (defaultMaxPrice) script.setAttribute("data-max-price", defaultMaxPrice);
@@ -130,8 +132,9 @@ export function IdxSearch({
       script.setAttribute("data-layout", "grid");
       script.setAttribute("data-agent", pinAgents);
       script.setAttribute("data-pin-agents", pinAgents);
-    } else if (featured) {
-      script.setAttribute("data-featured", "true");
+    } else if (listingAgents) {
+      script.setAttribute("data-agent", listingAgents);
+      script.setAttribute("data-heading", title);
     } else {
       script.setAttribute("data-pin-agents", pinAgents);
     }
@@ -142,10 +145,10 @@ export function IdxSearch({
       script.remove();
       shell.querySelectorAll(".sneak-idx-widget-container, .sneak-idx-error").forEach((node) => node.remove());
     };
-  }, [defaultLocation, defaultMaxPrice, defaultMinPrice, defaultPropertyType, featured, foreclosure, grid, openHouses, pinAgents, resultsPerPage, targetId]);
+  }, [defaultLocation, defaultMaxPrice, defaultMinPrice, defaultPropertyType, foreclosure, grid, includePending, listingAgents, openHouses, pinAgents, resultsPerPage, targetId, title]);
 
   return (
-    <section className={featured ? "idx-browser idx-browser-featured" : "idx-browser"} aria-labelledby={showHeading ? "idx-title" : undefined}>
+    <section className="idx-browser" aria-labelledby={showHeading ? "idx-title" : undefined}>
       {showHeading && (
         <div className="idx-heading">
           <div>
@@ -173,9 +176,9 @@ export function IdxSearch({
             data-site="ursula-weinkauff"
             data-widget="search"
             data-layout={grid ? "grid" : undefined}
-            data-agent={grid ? pinAgents : undefined}
-            data-featured={!grid && featured ? "true" : undefined}
-            data-pin-agents={featured && !grid ? undefined : pinAgents}
+            data-agent={grid ? pinAgents : listingAgents}
+            data-heading={listingAgents ? title : undefined}
+            data-pin-agents={listingAgents && !grid ? undefined : pinAgents}
             data-location={defaultLocation || undefined}
             data-min-price={defaultMinPrice || undefined}
             data-max-price={defaultMaxPrice || undefined}

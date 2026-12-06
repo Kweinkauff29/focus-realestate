@@ -140,6 +140,7 @@ export async function generateMetadata({ params }: RouteProps): Promise<Metadata
 const teamMembers = [
   {
     name: "Ursula Weinkauff",
+    mlsId: "633942",
     role: "Broker Associate | Realtor®",
     phone: "2392972777",
     image: "/assets/ursula.jpg",
@@ -147,6 +148,7 @@ const teamMembers = [
   },
   {
     name: "Kristin Boyle",
+    mlsId: "B3512909",
     role: "Realtor® | GRI",
     phone: "5053162306",
     image: "/assets/kristin.jpeg",
@@ -154,6 +156,7 @@ const teamMembers = [
   },
   {
     name: "Gunnar Ketzler",
+    mlsId: "B3233500",
     role: "Sales Professional | Realtor®",
     phone: "2392689906",
     image: "/assets/gunnar.jpg",
@@ -161,6 +164,7 @@ const teamMembers = [
   },
   {
     name: "Pat Dimitroff",
+    mlsId: "B3407388",
     role: "Realtor®",
     phone: "",
     image: "/assets/pat.jpg",
@@ -197,12 +201,13 @@ function TeamPage({ profile = false }: { profile?: boolean }) {
   </PageShell>;
 }
 
-function TeamListingsPage({ title = "Team Listings" }: { title?: string }) {
+function TeamListingsPage({ activeOnly = false }: { activeOnly?: boolean }) {
+  const title = activeOnly ? "Active Listings" : "Team Listings";
   return (
     <div className="site-page">
       <SiteHeader />
       <main id="main-content" className="site-width search-page team-listings-page">
-        <IdxSearch title={title} featured />
+        <IdxSearch title={title} listingAgents={teamMembers.map(member => member.mlsId).join(",")} includePending={!activeOnly} />
         <section className="team-listings-bios" aria-labelledby="team-listings-team">
           <header className="section-heading">
             <div>
@@ -489,7 +494,7 @@ export default async function RoutePage({ params }: RouteProps) {
   if (slug === "sold-listings") return <PastWork />;
   if (slug === "office-sold-listings") return <PageShell title={humanize(slug)}><p>Contact Ursula for past sales and comparable properties in Southwest Florida.</p><a className="button dark" href={sitePath("/free-market-analysis")}>Request a market analysis</a></PageShell>;
   if (["office-listings", "our-office-listings", "our-office-listings-1", "active-listings"].includes(slug)) {
-    return <TeamListingsPage title={slug === "active-listings" ? "Active Listings" : undefined} />;
+    return <TeamListingsPage activeOnly={slug === "active-listings"} />;
   }
   if (listingPage(slug)) {
     const defaults = listingDefaults(slug);
