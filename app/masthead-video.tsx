@@ -1,42 +1,63 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sitePath } from "./site-path";
 
-const videoId = "NlKOKuraqH4";
-const videoUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1&controls=0&loop=1&playlist=${videoId}`;
-
 export function MastheadVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
 
   useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePlayback = () => setPlaying(!motion.matches);
-    updatePlayback();
-    motion.addEventListener("change", updatePlayback);
-    return () => motion.removeEventListener("change", updatePlayback);
+    if (!motion.matches) void video.play().catch(() => {});
+
+    const pauseForReducedMotion = () => {
+      if (motion.matches) video.pause();
+    };
+    motion.addEventListener("change", pauseForReducedMotion);
+    return () => motion.removeEventListener("change", pauseForReducedMotion);
   }, []);
+
+  function togglePlayback() {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) void video.play().catch(() => {});
+    else video.pause();
+  }
+
+  function toggleSound() {
+    const video = videoRef.current;
+    if (video) video.muted = !video.muted;
+  }
 
   return (
     <div className="masthead-photo">
       <div className="masthead-screen">
-        <img src={sitePath("/assets/hero-southwest-florida.jpg")} alt="" fetchPriority="high" />
-        {playing && (
-          <iframe
-            src={videoUrl}
-            title="Aerial video of Southwest Florida"
-            allow="autoplay; encrypted-media"
-            referrerPolicy="strict-origin-when-cross-origin"
-            tabIndex={-1}
-          />
-        )}
-        <button
-          type="button"
-          className="masthead-video-toggle"
-          aria-label={playing ? "Stop aerial video" : "Play aerial video"}
-          data-state={playing ? "playing" : "stopped"}
-          onClick={() => setPlaying(!playing)}
+        <video
+          ref={videoRef}
+          src={sitePath("/assets/goldcrest-homepage.mp4")}
+          poster={sitePath("/assets/goldcrest-homepage.jpg")}
+          aria-label="Property tour of 24970 Goldcrest Drive"
+          preload="none"
+          playsInline
+          loop
+          muted={muted}
+          onPlaying={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
         />
+        <div className="masthead-video-controls" role="group" aria-label="Property tour controls">
+          <button type="button" onClick={togglePlayback} aria-label={playing ? "Pause property video" : "Play property video"}>
+            {playing ? "Pause" : "Play"}
+          </button>
+          <button type="button" onClick={toggleSound} aria-label={muted ? "Unmute property video" : "Mute property video"}>
+            {muted ? "Unmute" : "Mute"}
+          </button>
+        </div>
       </div>
     </div>
   );
