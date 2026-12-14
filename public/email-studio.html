@@ -421,12 +421,16 @@
             <p id="aiSocialText" style="margin:6px 0 0;white-space:pre-wrap;color:var(--ink);"></p>
           </div>
           <div id="aiVideoScriptBox" style="display:none;margin-top:10px;padding:8px;background:var(--paper);border:1px solid var(--line);font-size:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="color:var(--bronze);">Video Script for Ursula (45–60 sec):</strong>
-              <button type="button" class="mini-btn" id="copyVideoScriptBtn">Copy Script</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+              <strong style="color:var(--bronze);">Voiceover Script (1 Paragraph):</strong>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="mini-btn" id="copyVideoScriptBtn">Copy Voiceover</button>
+                <button type="button" class="mini-btn" id="copyClaudeVideoBtn">Copy Claude Video Prompt</button>
+              </div>
             </div>
-            <p id="aiVideoScriptText" style="margin:6px 0 0;white-space:pre-wrap;color:var(--ink);"></p>
+            <p id="aiVideoScriptText" style="margin:6px 0 0;color:var(--ink);line-height:1.45;"></p>
           </div>
+          <button type="button" class="btn light" id="copyClaudeVideoAlwaysBtn" style="width:100%;margin-top:8px;">Copy Animated Video Prompt for Claude</button>
         </div>
       </div>
 
@@ -1408,6 +1412,49 @@ Accurate neighborhood-level pricing remains the #1 driver of days-on-market.</te
       showToast("Saved topic to history!");
     });
 
+    async function copyClaudeVideoPrompt() {
+      const voiceover = document.getElementById("aiVideoScriptText").textContent.trim();
+      const mode = document.getElementById("templateType").value;
+      const subject = document.getElementById("emailSubject").value.trim();
+
+      let contentSummary = "";
+      if (mode === "listings") {
+        const hero = `Hero Property: ${document.getElementById("heroAddress").value} (${document.getElementById("heroCommunity").value}) — ${document.getElementById("heroPrice").value} | ${document.getElementById("heroBeds").value} | ${document.getElementById("heroBaths").value} | ${document.getElementById("heroSqft").value}\nHero Photo: ${document.getElementById("heroPhoto").value}\nGallery Photos: ${heroGalleryPhotos.join(", ") || "None"}\nDescription: ${document.getElementById("heroDesc").value}`;
+        const grid = gridListings.map((g, i) => `Grid #${i + 1}: ${g.address} (${g.community}) — ${g.price} | ${g.specs} | Photo: ${g.photo}`).join("\n");
+        contentSummary = `${hero}\n\nAdditional Properties:\n${grid}`;
+      } else {
+        const hl = nlHighlights.map((h, i) => `${i + 1}. ${h.title}\n   ${h.body}${h.photoUrl ? `\n   Photo: ${h.photoUrl}` : ""}`).join("\n\n");
+        contentSummary = `Headline: ${document.getElementById("nlHeadline").value}\nIntro: ${document.getElementById("nlIntro").value}\n\nKey Sections:\n${hl}\n\nMarket Pulse (${document.getElementById("nlPulseTitle").value}):\n${document.getElementById("nlPulseItems").value}`;
+      }
+
+      const claudePrompt = `Build a highly edited, broadcast-quality animated real estate video (using Remotion / React motion graphics at 1920x1080 30fps, plus a 1080x1920 vertical Reels/Shorts variant) that pairs with Ursula Weinkauff's voiceover and matches the exact luxury editorial branding of ursulaweinkauff.com.
+
+BRANDING & VISUAL SYSTEM:
+- Brand: Ursula Weinkauff PA | Broker Associate | Focus Group by Local Real Estate
+- Website / CTA: ursulaweinkauff.com | Phone: 239-297-2777
+- Logo URL: https://ursulaweinkauff.com/assets/focus-logo.png
+- Agent Headshot URL: https://ursulaweinkauff.com/assets/ursula.jpg
+- Color Palette: Warm Paper (#fbf8f1), Editorial Ivory (#fffcf5), Sand Wash (#f1eadc), Charcoal (#302a23), Espresso Ink (#26231f), Bronze Accent (#785a36), Brushed Gold Hairline Rules (#b69a6d / #c0a067)
+- Typography: Georgia serif for editorial headlines & prices; Open Sans for clean UI labels, uppercase eyebrows (letter-spacing 0.2em), and specs.
+
+ANIMATION & EDITING REQUIREMENTS:
+- Fast, high-craft motion graphics pacing synced cleanly to the voiceover beats (no static slides).
+- Smooth spring physics, kinetic typography reveals, animated gold hairline dividers drawing in, Ken Burns slow zoom/pan on property & coastal photography, glassmorphic/editorial lower-thirds, animated price & spec stat cards, and smooth cross-dissolve / wipe transitions between scenes.
+- Include an opening title card with the Focus Group logo, dynamic mid-roll scenes for each property/talking point with B-roll photo overlays and animated callout badges, and an end-card featuring Ursula's headshot, credentials, phone (239-297-2777), and ursulaweinkauff.com CTA.
+
+TOPIC / EMAIL CONTEXT (${subject}):
+${contentSummary}
+
+VOICEOVER SCRIPT (Read verbatim, timed across the scenes):
+${voiceover || "(No voiceover generated yet — generate or paste your single-paragraph voiceover here, and sync the scene durations to match its word count at ~145 words/minute.)"}`;
+
+      await navigator.clipboard.writeText(claudePrompt);
+      showToast("Copied animated video prompt for Claude!");
+    }
+
+    document.getElementById("copyClaudeVideoBtn").addEventListener("click", copyClaudeVideoPrompt);
+    document.getElementById("copyClaudeVideoAlwaysBtn").addEventListener("click", copyClaudeVideoPrompt);
+
     document.getElementById("copyVideoScriptBtn").addEventListener("click", async () => {
       const txt = document.getElementById("aiVideoScriptText").textContent;
       if (!txt) return;
@@ -1446,7 +1493,7 @@ Make the email thorough and high-value (not brief or generic):
 - "marketSnapshot": a 3-bullet Southwest Florida takeaway box.
 - "closingNote": a warm 1-paragraph sign-off inviting replies or a call to 239-297-2777 (noting English or German service).
 - "heroDesc": 2 rich paragraphs separated by \\n\\n describing the architecture, lifestyle, and location.
-- "videoScript": a complete 60-90 second spoken script with [HOOK], [POINT 1], [POINT 2], [POINT 3], and [CALL TO ACTION].
+- "videoScript": a 60-90 second spoken voiceover script. CRITICAL: It must be ONE SINGLE CONTINUOUS PARAGRAPH of natural spoken sentences with NO line breaks, NO paragraph breaks, NO [HOOK]/[CTA] tags, NO stage directions, NO speaker labels, and NO bullet points.
 
 Return ONLY a valid JSON object (no extra commentary) with these exact keys:
 {
@@ -1479,7 +1526,7 @@ Return ONLY a valid JSON object (no extra commentary) with these exact keys:
     ]
   },
   "closingNote": "Warm 1-paragraph closing note from Ursula inviting a reply or call.",
-  "videoScript": "[HOOK] ...\\n\\n[POINT 1] ...\\n\\n[POINT 2] ...\\n\\n[POINT 3] ...\\n\\n[CALL TO ACTION] ...",
+  "videoScript": "One single continuous paragraph of natural spoken voiceover with zero line breaks, zero tags, and zero bullet points.",
   "socialCaption": "Extensive Facebook/Instagram/LinkedIn post caption with key takeaways and 4-6 local SWFL hashtags"
 }`;
       await navigator.clipboard.writeText(promptText);
@@ -1594,8 +1641,13 @@ Return ONLY a valid JSON object (no extra commentary) with these exact keys:
           document.getElementById("aiSocialText").textContent = data.socialCaption;
         }
         if (data.videoScript) {
+          const cleanVoiceover = String(data.videoScript)
+            .replace(/\[[^\]]+\]\s*/g, "")
+            .replace(/\s*\r?\n+\s*/g, " ")
+            .replace(/\s{2,}/g, " ")
+            .trim();
           document.getElementById("aiVideoScriptBox").style.display = "block";
-          document.getElementById("aiVideoScriptText").textContent = data.videoScript;
+          document.getElementById("aiVideoScriptText").textContent = cleanVoiceover;
         }
 
         addPastTopic(data.nlHeadline || data.headline || data.subject);
