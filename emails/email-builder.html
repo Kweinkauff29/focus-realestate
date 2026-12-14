@@ -1492,18 +1492,18 @@ ${voiceover || "(No voiceover generated yet — generate or paste your single-pa
         : "";
 
       const targetMode = style === "listings" || style === "just_listed_sold" ? "listings" : "newsletter";
-      const photoMenu = SWFL_ROYALTY_FREE_PHOTOS.map((p) => `- ${p.label}: ${p.url}`).join("\n");
       const promptText = `You are writing an extensive, editorial-quality real estate email, video script, and social media post for Ursula Weinkauff PA (Broker Associate, Focus Group by Local Real Estate, Southwest Florida: Bonita Springs, Estero, Naples, Fort Myers; website ursulaweinkauff.com).
 Tone: Warm, knowledgeable, trustworthy, thoughtful, editorial luxury (never pushy, generic, or salesy). Write with rich local Southwest Florida detail (communities, seasonal rhythms, lifestyle, buyer/seller nuances).
 Campaign Type: ${style}
 Notes / Topic: ${notes}${listingContext}${avoidBlock}
-Available Royalty-Free SWFL Photos (pick a DIFFERENT photoUrl for "nlPhoto" and for each highlight so every email looks fresh and varied):
-${photoMenu}
+PHOTO SEARCH REQUIREMENT:
+- Use your web search tool to find real, verified, royalty-free high-resolution direct image URLs (from Unsplash \`https://images.unsplash.com/photo-...\` or Pexels \`https://images.pexels.com/photos/...\`, or Wikimedia Commons) that specifically match Southwest Florida coastal living, luxury homes, and this email's topic.
+- Do NOT invent or guess image URLs—only use direct image URLs you verified via search, and ensure each section uses a DIFFERENT image so every email looks fresh and varied.
 
 Make the email thorough and high-value (not brief or generic):
 - "nlIntro": 2-3 well-crafted paragraphs separated by \\n\\n.
-- "nlPhoto": choose one royalty-free SWFL photo URL from the list above that fits the topic.
-- "highlights": 4-5 substantive sections, each 4-6 detailed sentences (2 short paragraphs separated by \\n\\n where helpful), a distinct "photoUrl" from the list above (do not repeat the same photo in one email), plus a specific "photoHint".
+- "nlPhoto": a verified royalty-free direct image URL (from your search) that fits the main topic.
+- "highlights": 4-5 substantive sections, each 4-6 detailed sentences (2 short paragraphs separated by \\n\\n where helpful), a distinct verified royalty-free "photoUrl" from your search, plus a specific "photoHint".
 - "marketSnapshot": a 3-bullet Southwest Florida takeaway box.
 - "closingNote": a warm 1-paragraph sign-off inviting replies or a call to 239-297-2777 (noting English or German service).
 - "heroDesc": 2 rich paragraphs separated by \\n\\n describing the architecture, lifestyle, and location.
@@ -1524,13 +1524,13 @@ Return ONLY a valid JSON object (no extra commentary) with these exact keys:
   "nlEyebrow": "Short uppercase eyebrow for newsletter (e.g. Note From Ursula)",
   "nlHeadline": "Fresh, engaging newsletter headline",
   "nlIntro": "2-3 warm, detailed paragraphs separated by \\n\\n",
-  "nlPhoto": "https://ursulaweinkauff.com/assets/naples-pier-sunset-rolando-yera.webp",
+  "nlPhoto": "https://images.unsplash.com/photo-...",
   "nlVideoLabel": "▶ Watch Ursula's Video Update on YouTube →",
   "highlights": [
-    { "title": "1. First detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://ursulaweinkauff.com/assets/swfl-coast-aerial-alex-perez.webp", "photoHint": "Specific photo suggestion Ursula should add here", "linkLabel": "", "linkUrl": "" },
-    { "title": "2. Second detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://ursulaweinkauff.com/assets/bonita-springs.jpg", "photoHint": "Specific photo suggestion", "linkLabel": "", "linkUrl": "" },
-    { "title": "3. Third detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://ursulaweinkauff.com/assets/estero.jpg", "photoHint": "Specific photo suggestion", "linkLabel": "", "linkUrl": "" },
-    { "title": "4. Fourth detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://ursulaweinkauff.com/assets/fort-myers-beach.jpg", "photoHint": "Specific photo suggestion", "linkLabel": "Request a Free Market Analysis →", "linkUrl": "https://ursulaweinkauff.com/free-market-analysis" }
+    { "title": "1. First detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://images.unsplash.com/photo-...", "photoHint": "Specific photo description", "linkLabel": "", "linkUrl": "" },
+    { "title": "2. Second detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://images.unsplash.com/photo-...", "photoHint": "Specific photo description", "linkLabel": "", "linkUrl": "" },
+    { "title": "3. Third detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://images.unsplash.com/photo-...", "photoHint": "Specific photo description", "linkLabel": "", "linkUrl": "" },
+    { "title": "4. Fourth detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://images.unsplash.com/photo-...", "photoHint": "Specific photo description", "linkLabel": "Request a Free Market Analysis →", "linkUrl": "https://ursulaweinkauff.com/free-market-analysis" }
   ],
   "marketSnapshot": {
     "title": "Southwest Florida Market Pulse",
