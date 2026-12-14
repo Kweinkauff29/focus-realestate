@@ -419,6 +419,13 @@
             <strong style="color:var(--bronze);">Social Media Captions (Facebook / IG / LinkedIn):</strong>
             <p id="aiSocialText" style="margin:6px 0 0;white-space:pre-wrap;color:var(--ink);"></p>
           </div>
+          <div id="aiVideoScriptBox" style="display:none;margin-top:10px;padding:8px;background:var(--paper);border:1px solid var(--line);font-size:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="color:var(--bronze);">Video Script for Ursula (45–60 sec):</strong>
+              <button type="button" class="mini-btn" id="copyVideoScriptBtn">Copy Script</button>
+            </div>
+            <p id="aiVideoScriptText" style="margin:6px 0 0;white-space:pre-wrap;color:var(--ink);"></p>
+          </div>
         </div>
       </div>
 
@@ -744,6 +751,24 @@
           </div>
           <label>Title</label><input data-nl-idx="${idx}" data-nl-field="title" value="${esc(h.title)}">
           <label>Body</label><textarea data-nl-idx="${idx}" data-nl-field="body">${esc(h.body)}</textarea>
+          ${h.photoHint && !h.photoUrl ? `<div style="margin:6px 0 2px;padding:5px 8px;background:#f1eadc;border:1px dashed #b69a6d;font-size:11px;color:#785a36;">&#128247; <strong>Suggested Photo:</strong> ${esc(h.photoHint)}</div>` : ""}
+          <div class="row2">
+            <div><label>Photo or YouTube URL (optional)</label><input data-nl-idx="${idx}" data-nl-field="photoUrl" value="${esc(h.photoUrl || "")}" placeholder="Paste photo or YouTube URL"></div>
+            <div>
+              <label>Quick Website Photo</label>
+              <select data-nl-asset="${idx}">
+                <option value="">-- Choose SWFL photo --</option>
+                <option value="https://ursulaweinkauff.com/assets/bonita-springs.jpg">Bonita Springs</option>
+                <option value="https://ursulaweinkauff.com/assets/estero.jpg">Estero</option>
+                <option value="https://ursulaweinkauff.com/assets/naples.jpg">Naples</option>
+                <option value="https://ursulaweinkauff.com/assets/fort-myers.jpg">Fort Myers</option>
+                <option value="https://ursulaweinkauff.com/assets/fort-myers-beach.jpg">Fort Myers Beach</option>
+                <option value="https://ursulaweinkauff.com/assets/swfl-coast-aerial-alex-perez.webp">SWFL Coast Aerial</option>
+                <option value="https://ursulaweinkauff.com/assets/naples-pier-sunset-rolando-yera.webp">Naples Pier Sunset</option>
+                <option value="https://ursulaweinkauff.com/assets/ursula.jpg">Ursula Headshot</option>
+              </select>
+            </div>
+          </div>
           <div class="row2">
             <div><label>Optional Link Label</label><input data-nl-idx="${idx}" data-nl-field="linkLabel" value="${esc(h.linkLabel)}"></div>
             <div><label>Optional Link URL</label><input data-nl-idx="${idx}" data-nl-field="linkUrl" value="${esc(h.linkUrl)}"></div>
@@ -754,6 +779,15 @@
       container.querySelectorAll("input, textarea").forEach((el) => {
         el.addEventListener("input", () => {
           nlHighlights[Number(el.dataset.nlIdx)][el.dataset.nlField] = el.value;
+          updatePreview();
+        });
+      });
+      container.querySelectorAll("[data-nl-asset]").forEach((sel) => {
+        sel.addEventListener("change", () => {
+          if (!sel.value) return;
+          const i = Number(sel.dataset.nlAsset);
+          nlHighlights[i].photoUrl = sel.value;
+          renderNlHighlightsEditor();
           updatePreview();
         });
       });
@@ -1029,6 +1063,7 @@
         const nlCards = nlHighlights.map((h) => `
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-top:2px solid #b69a6d;background-color:#fbf8f1;margin-bottom:14px;">
                 <tr><td style="padding:16px 18px;">
+                  ${h.photoUrl ? `<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:1px solid #ded3bf;background:#fffcf5;margin-bottom:12px;"><tr><td style="padding:4px;">${renderEmailMedia({ mediaUrl: h.photoUrl, linkUrl: h.linkUrl || "https://ursulaweinkauff.com", alt: h.title, width: 490, height: 240 })}</td></tr></table>` : ""}
                   <h3 style="margin:0 0 6px 0;font-family:Georgia,'Times New Roman',serif;font-size:19px;color:#26231f;">${esc(h.title)}</h3>
                   <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:#302a23;">${esc(h.body)}</p>
                   ${h.linkLabel && h.linkUrl ? `<p style="margin:10px 0 0 0;"><a href="${esc(h.linkUrl)}" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#785a36;text-decoration:underline;">${esc(h.linkLabel)}</a></p>` : ""}
@@ -1336,6 +1371,13 @@
       showToast("Saved topic to history!");
     });
 
+    document.getElementById("copyVideoScriptBtn").addEventListener("click", async () => {
+      const txt = document.getElementById("aiVideoScriptText").textContent;
+      if (!txt) return;
+      await navigator.clipboard.writeText(txt);
+      showToast("Video script copied!");
+    });
+
     document.getElementById("toggleAiBtn").addEventListener("click", () => {
       const body = document.getElementById("aiPanelBody");
       body.style.display = body.style.display === "none" ? "block" : "none";
@@ -1378,10 +1420,11 @@ Return ONLY a valid JSON object (no extra commentary) filling ALL text fields be
   "nlIntro": "2-4 sentence warm personal greeting and intro",
   "nlVideoLabel": "▶ Watch Ursula's Video Update on YouTube →",
   "highlights": [
-    { "title": "1. First fresh tip or market point", "body": "2-3 clear sentences.", "linkLabel": "", "linkUrl": "" },
-    { "title": "2. Second fresh tip or market point", "body": "2-3 clear sentences.", "linkLabel": "", "linkUrl": "" },
-    { "title": "3. Third fresh tip or market point", "body": "2-3 clear sentences.", "linkLabel": "Request a Free Market Analysis →", "linkUrl": "https://ursulaweinkauff.com/free-market-analysis" }
+    { "title": "1. First fresh tip or market point", "body": "2-3 clear sentences.", "photoHint": "Brief description of the ideal photo Ursula should add here (e.g. Bonita Springs lanai at sunset)", "linkLabel": "", "linkUrl": "" },
+    { "title": "2. Second fresh tip or market point", "body": "2-3 clear sentences.", "photoHint": "Brief description of ideal photo to add here", "linkLabel": "", "linkUrl": "" },
+    { "title": "3. Third fresh tip or market point", "body": "2-3 clear sentences.", "photoHint": "Brief description of ideal photo to add here", "linkLabel": "Request a Free Market Analysis →", "linkUrl": "https://ursulaweinkauff.com/free-market-analysis" }
   ],
+  "videoScript": "A natural 45-60 second spoken video script for Ursula to record on her phone or webcam matching this email (Greeting, 2-3 key points, and warm CTA to visit ursulaweinkauff.com or reply).",
   "socialCaption": "Matching Facebook/Instagram/LinkedIn post caption with 3-5 local SWFL hashtags"
 }`;
       await navigator.clipboard.writeText(promptText);
@@ -1475,6 +1518,8 @@ Return ONLY a valid JSON object (no extra commentary) filling ALL text fields be
             nlHighlights.push({
               title: String(h.title || ""),
               body: String(h.body || ""),
+              photoHint: String(h.photoHint || ""),
+              photoUrl: String(h.photoUrl || ""),
               linkLabel: String(h.linkLabel || ""),
               linkUrl: String(h.linkUrl || "")
             });
@@ -1485,6 +1530,10 @@ Return ONLY a valid JSON object (no extra commentary) filling ALL text fields be
         if (data.socialCaption) {
           document.getElementById("aiSocialBox").style.display = "block";
           document.getElementById("aiSocialText").textContent = data.socialCaption;
+        }
+        if (data.videoScript) {
+          document.getElementById("aiVideoScriptBox").style.display = "block";
+          document.getElementById("aiVideoScriptText").textContent = data.videoScript;
         }
 
         addPastTopic(data.nlHeadline || data.headline || data.subject);
