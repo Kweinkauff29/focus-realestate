@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ursula Weinkauff — Branded Email Studio</title>
+  <style>
+    :root {
+      --paper: #fbf8f1;
+      --surface: #fffcf5;
+      --wash: #f1eadc;
+      --line: #ded3bf;
+      --rule: #b69a6d;
+      --ink: #26231f;
+      --charcoal: #302a23;
+      --muted: #655e53;
+      --bronze: #785a36;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Open Sans", Arial, Helvetica, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    header {
+      background: var(--charcoal);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid var(--rule);
+    }
+    header h1 {
+      margin: 0;
+      font-family: Georgia, serif;
+      font-size: 20px;
+      font-weight: 500;
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #ecd5a8;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      padding: 9px 15px;
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      background: var(--bronze);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: transparent;
+      color: #ecd5a8;
+    }
+    .btn.light {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn:hover { opacity: 0.92; }
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      min-height: calc(100vh - 68px);
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 18px 20px 36px;
+      overflow-y: auto;
+      max-height: calc(100vh - 68px);
+    }
+    .preview-pane {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: #ece5d5;
+    }
+    .preview-toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    iframe#previewFrame {
+      width: 640px;
+      max-width: 100%;
+      height: calc(100vh - 140px);
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      box-shadow: 0 14px 40px rgba(38, 35, 31, 0.14);
+      transition: width 0.2s ease;
+    }
+    iframe#previewFrame.mobile {
+      width: 375px;
+    }
+    .section-title {
+      margin: 18px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rule);
+      font-family: Georgia, serif;
+      font-size: 16px;
+      color: var(--bronze);
+    }
+    label {
+      display: block;
+      margin: 10px 0 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      background: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .card-box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      margin-top: 10px;
+      border-radius: 3px;
+    }
+    .card-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--charcoal);
+      color: #ecd5a8;
+      padding: 10px 16px;
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      z-index: 999;
+    }
+    .idx-panel {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .idx-search-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .idx-search-row input { flex: 1; }
+    .idx-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .idx-chip {
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .idx-chip.active {
+      background: var(--bronze);
+      border-color: var(--bronze);
+      color: #fff;
+    }
+    .idx-status {
+      margin: 8px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .idx-results {
+      margin-top: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .idx-item {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 10px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+    }
+    .idx-item img {
+      width: 72px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 2px;
+      background: var(--wash);
+    }
+    .idx-item-title {
+      font-family: Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .idx-item-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 2px 0 6px;
+    }
+    .idx-item-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .idx-item-actions button {
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 2px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--bronze);
+      cursor: pointer;
+    }
+    .idx-item-actions button.primary {
+      background: var(--bronze);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Ursula Weinkauff &mdash; Branded Email Studio</h1>
+      <p>Matches UrsulaWeinkauff.com &middot; Links directly to your website listings</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="copyRichBtn" type="button">Copy Email (Gmail / Outlook / BombBomb)</button>
+      <button class="btn secondary" id="copyHtmlBtn" type="button">Copy Raw HTML</button>
+      <button class="btn secondary" id="downloadBtn" type="button">Download .html</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="idx-panel">
+        <div class="section-title" style="margin-top:0;">Pull Live Listings (KMW IDX)</div>
+        <div class="idx-search-row">
+          <input id="idxQuery" placeholder="Address, community, city, or MLS #">
+          <button class="btn" id="idxSearchBtn" type="button" style="padding:8px 12px;">Search</button>
+        </div>
+        <div class="idx-chips">
+          <button class="idx-chip active" data-idx-scope="team" type="button">Ursula &amp; Team</button>
+          <button class="idx-chip" data-idx-scope="openhouse" type="button">Open Houses</button>
+          <button class="idx-chip" data-idx-scope="all" type="button">All Active MLS</button>
+        </div>
+        <p class="idx-status" id="idxStatus">Connecting to live MLS feed...</p>
+        <div class="idx-results" id="idxResults"></div>
+      </div>
+
+      <label for="templateType">Email Format</label>
+      <select id="templateType">
+        <option value="listings">Featured Listings &amp; Open House (Compass-style)</option>
+        <option value="newsletter">Market Update &amp; Video Newsletter (BombBomb-style)</option>
+      </select>
+
+      <label for="preheader">Inbox Preheader Text</label>
+      <input id="preheader" value="Explore Ursula Weinkauff's featured Southwest Florida homes and open houses.">
+
+      <div id="listingsFields">
+        <div class="section-title">Hero Featured Listing</div>
+        <label for="heroEyebrow">Eyebrow / Open House Tag</label>
+        <input id="heroEyebrow" value="Featured Residence · Open House Sunday 1:00 PM – 3:00 PM">
+
+        <label for="heroAddress">Street Address</label>
+        <input id="heroAddress" value="24970 Goldcrest Drive">
+
+        <label for="heroCommunity">Community &amp; City</label>
+        <input id="heroCommunity" value="Pelican Landing · Bonita Springs, FL 34134">
+
+        <label for="heroPhoto">Photo URL</label>
+        <input id="heroPhoto" value="https://ursulaweinkauff.com/assets/bonita-springs.jpg">
+
+        <div class="row4">
+          <div><label for="heroPrice">Price</label><input id="heroPrice" value="$1,295,000"></div>
+          <div><label for="heroBeds">Beds</label><input id="heroBeds" value="4 Beds"></div>
+          <div><label for="heroBaths">Baths</label><input id="heroBaths" value="3.5 Baths"></div>
+          <div><label for="heroSqft">Sq Ft</label><input id="heroSqft" value="2,840 Sq Ft"></div>
+        </div>
+
+        <label for="heroDesc">Description</label>
+        <textarea id="heroDesc">Discover refined Southwest Florida living in this light-filled residence featuring volume ceilings, a custom chef's kitchen, and an expansive lanai overlooking tranquil lake and preserve views.</textarea>
+
+        <label for="heroUrl">Website Listing URL (or ccor_listing key)</label>
+        <input id="heroUrl" value="https://ursulaweinkauff.com/quick-search?ccor_listing=0e631fbda844eca0d0f6a7c24f449a0a">
+
+        <div class="section-title">Additional Listings (2-Column Grid)</div>
+        <div id="gridCardsContainer"></div>
+        <button class="btn light" id="addCardBtn" type="button" style="margin-top:10px;width:100%;">+ Add Listing Card</button>
+      </div>
+
+      <div id="newsletterFields" style="display:none;">
+        <div class="section-title">Newsletter &amp; Video Update</div>
+        <label for="nlEyebrow">Eyebrow</label>
+        <input id="nlEyebrow" value="Note From Ursula">
+
+        <label for="nlHeadline">Headline</label>
+        <input id="nlHeadline" value="Southwest Florida Market &amp; Homeowner Update">
+
+        <label for="nlIntro">Personal Greeting &amp; Intro</label>
+        <textarea id="nlIntro">Hello friends &amp; neighbors, whether you are enjoying season here in Bonita Springs, Estero, or Naples, or planning your next move in Southwest Florida, here is a quick look at what buyers and sellers are seeing right now.</textarea>
+
+        <label for="nlPhoto">Video Thumbnail / Hero Photo URL</label>
+        <input id="nlPhoto" value="https://ursulaweinkauff.com/assets/fort-myers-beach.jpg">
+
+        <label for="nlVideoUrl">Video or Article Link</label>
+        <input id="nlVideoUrl" value="https://www.youtube.com/UrsulaWeinkauff">
+
+        <label for="nlVideoLabel">Video Button Label</label>
+        <input id="nlVideoLabel" value="▶ Watch Ursula's Video Market Update on YouTube →">
+
+        <label for="nlTip1Title">Highlight 1 Title</label>
+        <input id="nlTip1Title" value="1. More Inventory Means Better Choices for Buyers">
+        <label for="nlTip1Body">Highlight 1 Body</label>
+        <textarea id="nlTip1Body">Across Bonita Springs, Estero, and Naples, well-maintained single-family homes and coach homes are giving buyers room to compare communities.</textarea>
+
+        <label for="nlTip2Title">Highlight 2 Title</label>
+        <input id="nlTip2Title" value="2. Presentation &amp; Pricing Still Win for Sellers">
+        <label for="nlTip2Body">Highlight 2 Body</label>
+        <textarea id="nlTip2Body">Homes that launch with crisp photography, accurate local comps, and clear HOA/CDD details attract serious seasonal and year-round buyers fastest.</textarea>
+      </div>
+    </aside>
+
+    <main class="preview-pane">
+      <div class="preview-toolbar">
+        <button class="btn light" id="desktopViewBtn" type="button">Desktop (600px)</button>
+        <button class="btn light" id="mobileViewBtn" type="button">Mobile (375px)</button>
+      </div>
+      <iframe id="previewFrame" title="Email Preview"></iframe>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    const gridListings = [
+      {
+        community: "Bonita Springs",
+        address: "24655 Canary Island Ct",
+        specs: "3 BD · 2 BA · 2,120 SF",
+        price: "$849,000",
+        photo: "https://ursulaweinkauff.com/assets/estero.jpg",
+        url: "https://ursulaweinkauff.com/quick-search?ccor_listing=cb09ac6c03027ebb1da229875f14fd63"
+      },
+      {
+        community: "Naples",
+        address: "4442 Wilder Rd",
+        specs: "4 BD · 3 BA · 2,490 SF",
+        price: "$1,125,000",
+        photo: "https://ursulaweinkauff.com/assets/naples.jpg",
+        url: "https://ursulaweinkauff.com/quick-search?ccor_listing=38ebadbb74aabba3938a3bea4d5007a4"
+      }
+    ];
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normalizeListingUrl(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "https://ursulaweinkauff.com/quick-search";
+      if (/^https?:\/\//i.test(val)) return val;
+      return `https://ursulaweinkauff.com/quick-search?ccor_listing=${encodeURIComponent(val)}`;
+    }
+
+    function renderGridEditor() {
+      const container = document.getElementById("gridCardsContainer");
+      container.innerHTML = "";
+      gridListings.forEach((item, idx) => {
+        const box = document.createElement("div");
+        box.className = "card-box";
+        box.innerHTML = `
+          <div class="card-box-head">
+            <span>Listing #${idx + 1}</span>
+            <button type="button" class="btn light" style="padding:3px 8px;font-size:11px;" data-remove="${idx}">Remove</button>
+          </div>
+          <div class="row2">
+            <div><label>Community</label><input data-idx="${idx}" data-field="community" value="${esc(item.community)}"></div>
+            <div><label>Price</label><input data-idx="${idx}" data-field="price" value="${esc(item.price)}"></div>
+          </div>
+          <label>Address</label><input data-idx="${idx}" data-field="address" value="${esc(item.address)}">
+          <label>Specs</label><input data-idx="${idx}" data-field="specs" value="${esc(item.specs)}">
+          <label>Photo URL</label><input data-idx="${idx}" data-field="photo" value="${esc(item.photo)}">
+          <label>Website URL (or Listing Key)</label><input data-idx="${idx}" data-field="url" value="${esc(item.url)}">
+        `;
+        container.appendChild(box);
+      });
+      container.querySelectorAll("input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const i = Number(e.target.dataset.idx);
+          const f = e.target.dataset.field;
+          gridListings[i][f] = e.target.value;
+          updatePreview();
+        });
+      });
+      container.querySelectorAll("[data-remove]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          gridListings.splice(Number(e.target.dataset.remove), 1);
+          renderGridEditor();
+          updatePreview();
+        });
+      });
+    }
+
+    function sharedHeader(navMidLabel, navMidHref) {
+      return `
+        <tr>
+          <td style="background-color:#302a23;padding:10px 24px;">
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+              <tr>
+                <td align="left" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#f1eadc;">
+                  <a href="tel:+12392972777" style="color:#f1eadc;text-decoration:none;font-weight:700;">&#9742; 239-297-2777</a>
+                </td>
+                <td align="right" style="font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;">
+                  <a href="https://ursulaweinkauff.com/quick-search" style="color:#ecd5a8;text-decoration:none;font-weight:700;">Search Homes</a>
+                  <span style="color:#736650;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>
+                  <a href="${navMidHref}" style="color:#ecd5a8;text-decoration:none;font-weight:700;">${navMidLabel}</a>
+                  <span style="color:#736650;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>
+                  <a href="https://ursulaweinkauff.com/contact-us" style="color:#ecd5a8;text-decoration:none;font-weight:700;">Contact</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:26px 28px 20px 28px;background-color:#fbf8f1;border-bottom:1px solid #ded3bf;">
+            <a href="https://ursulaweinkauff.com/" style="text-decoration:none;">
+              <img src="https://ursulaweinkauff.com/assets/focus-logo.png" alt="Focus Group by Local Real Estate" width="190" style="display:block;width:190px;max-width:190px;height:auto;margin:0 auto;">
+            </a>
+            <p style="margin:12px 0 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:15px;color:#785a36;">
+              Southwest Florida Real Estate &middot; Curated by Ursula Weinkauff
+            </p>
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:14px auto 0 auto;">
+              <tr><td style="width:56px;height:1px;background-color:#b69a6d;font-size:1px;line-height:1px;">&nbsp;</td></tr>
+            </table>
+          </td>
+        </tr>`;
+    }
+
+    function sharedFooter() {
+      return `
+        <tr>
+          <td class="mobile-pad" style="padding:18px 28px 26px 28px;border-top:1px solid #ded3bf;background-color:#fbf8f1;">
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+              <tr>
+                <td width="96" valign="top" class="stack-col" style="padding-right:18px;padding-bottom:12px;">
+                  <img src="https://ursulaweinkauff.com/assets/ursula.jpg" alt="Ursula Weinkauff" width="90" style="display:block;width:90px;height:90px;object-fit:cover;border:1px solid #b69a6d;padding:3px;background-color:#fffcf5;">
+                </td>
+                <td valign="top" class="stack-col">
+                  <p style="margin:0 0 2px 0;font-family:Georgia,'Times New Roman',serif;font-size:19px;color:#26231f;"><strong><em>Ursula Weinkauff PA</em></strong></p>
+                  <p style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#785a36;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;">Broker Associate &middot; Focus Group by Local Real Estate</p>
+                  <p style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#655e53;">
+                    Direct: <a href="tel:+12392972777" style="color:#26231f;text-decoration:none;font-weight:700;">239-297-2777</a> &middot;
+                    Email: <a href="mailto:Ursula@Focus-RealEstate.com" style="color:#785a36;text-decoration:underline;">Ursula@Focus-RealEstate.com</a><br>
+                    Web: <a href="https://ursulaweinkauff.com" style="color:#785a36;text-decoration:underline;">ursulaweinkauff.com</a> &middot;
+                    <a href="https://ursulaweinkauff.com/de/immobilien-in-florida" style="color:#785a36;text-decoration:underline;">Beratung auf Deutsch</a>
+                  </p>
+                  <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#655e53;">Realtor&reg;, CIPS | e-Pro | RSPS | AHWD | ABR&reg; | CLHMS&trade; | GUILD&trade; | GREP</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="background-color:#302a23;padding:22px 28px;color:#ded3bf;text-align:center;">
+            <p style="margin:0 0 12px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;">
+              <a href="https://www.facebook.com/FocusRE" style="color:#ecd5a8;text-decoration:none;">Facebook</a> &nbsp;&middot;&nbsp;
+              <a href="https://www.instagram.com/ursula_weinkauff" style="color:#ecd5a8;text-decoration:none;">Instagram</a> &nbsp;&middot;&nbsp;
+              <a href="http://linkedin.com/in/ursulaweinkauff" style="color:#ecd5a8;text-decoration:none;">LinkedIn</a> &nbsp;&middot;&nbsp;
+              <a href="https://www.youtube.com/UrsulaWeinkauff" style="color:#ecd5a8;text-decoration:none;">YouTube</a>
+            </p>
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto 12px auto;">
+              <tr>
+                <td style="padding:0 6px;"><img src="https://ursulaweinkauff.com/assets/equal-housing.png" alt="Equal Housing Opportunity" width="28" style="display:block;width:28px;height:auto;"></td>
+                <td style="padding:0 6px;"><img src="https://ursulaweinkauff.com/assets/realtor.png" alt="Realtor" width="28" style="display:block;width:28px;height:auto;"></td>
+                <td style="padding:0 6px;"><img src="https://ursulaweinkauff.com/assets/mls.png" alt="MLS" width="38" style="display:block;width:38px;height:auto;"></td>
+              </tr>
+            </table>
+            <p style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:17px;color:#c7bba7;">
+              &copy; 2026 Focus Group by Local Real Estate. Information deemed reliable but not guaranteed. Equal Housing Opportunity.
+            </p>
+            <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#a79b87;">
+              <a href="{{unsubscribe_url}}" style="color:#ecd5a8;text-decoration:underline;">Unsubscribe</a> &nbsp;|&nbsp;
+              <a href="https://ursulaweinkauff.com/-/Home/privacy" style="color:#ecd5a8;text-decoration:underline;">Privacy Policy</a>
+            </p>
+          </td>
+        </tr>`;
+    }
+
+    function buildHtml() {
+      const mode = document.getElementById("templateType").value;
+      const preheader = esc(document.getElementById("preheader").value);
+      let bodyRows = "";
+
+      if (mode === "listings") {
+        const heroUrl = esc(normalizeListingUrl(document.getElementById("heroUrl").value));
+        const rows = [];
+        for (let i = 0; i < gridListings.length; i += 2) {
+          const left = gridListings[i];
+          const right = gridListings[i + 1];
+          const cardHtml = (c) => {
+            const link = esc(normalizeListingUrl(c.url));
+            return `
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#fbf8f1;border:1px solid #ded3bf;">
+                <tr><td style="padding:5px;"><a href="${link}" style="display:block;"><img src="${esc(c.photo)}" alt="${esc(c.address)}" width="250" style="display:block;width:100%;height:auto;"></a></td></tr>
+                <tr><td style="padding:12px 14px 16px 14px;">
+                  <p style="margin:0 0 4px 0;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:#785a36;">${esc(c.community)}</p>
+                  <h3 style="margin:0 0 6px 0;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:22px;font-weight:500;color:#26231f;">${esc(c.address)}</h3>
+                  <p style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#655e53;">${esc(c.specs)}</p>
+                  <p style="margin:0 0 12px 0;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#26231f;">${esc(c.price)}</p>
+                  <a href="${link}" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#785a36;text-decoration:underline;">View Details &rarr;</a>
+                </td></tr>
+              </table>`;
+          };
+          rows.push(`
+            <tr>
+              <td width="48%" valign="top" class="stack-col" style="padding-bottom:20px;">${cardHtml(left)}</td>
+              <td width="4%" class="stack-col" style="font-size:1px;line-height:1px;">&nbsp;</td>
+              <td width="48%" valign="top" class="stack-col" style="padding-bottom:20px;">${right ? cardHtml(right) : "&nbsp;"}</td>
+            </tr>`);
+        }
+
+        bodyRows = `
+          ${sharedHeader("Team Listings", "https://ursulaweinkauff.com/office-listings")}
+          <tr>
+            <td class="mobile-pad" style="padding:28px 28px 12px 28px;">
+              <p style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:#785a36;">${esc(document.getElementById("heroEyebrow").value)}</p>
+              <h1 class="hero-title" style="margin:0 0 6px 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:36px;font-weight:500;color:#26231f;">${esc(document.getElementById("heroAddress").value)}</h1>
+              <p style="margin:0 0 16px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#655e53;">${esc(document.getElementById("heroCommunity").value)}</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:1px solid #b69a6d;background-color:#fffcf5;">
+                <tr><td style="padding:6px;"><a href="${heroUrl}" style="display:block;"><img src="${esc(document.getElementById("heroPhoto").value)}" alt="${esc(document.getElementById("heroAddress").value)}" width="530" style="display:block;width:100%;max-width:530px;height:auto;"></a></td></tr>
+              </table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin-top:14px;background-color:#f1eadc;border:1px solid #ded3bf;">
+                <tr><td style="padding:12px 16px;font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#26231f;text-align:center;">
+                  <strong>${esc(document.getElementById("heroPrice").value)}</strong>
+                  <span style="color:#b69a6d;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>${esc(document.getElementById("heroBeds").value)}
+                  <span style="color:#b69a6d;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>${esc(document.getElementById("heroBaths").value)}
+                  <span style="color:#b69a6d;">&nbsp;&nbsp;|&nbsp;&nbsp;</span>${esc(document.getElementById("heroSqft").value)}
+                </td></tr>
+              </table>
+              <p style="margin:16px 0 20px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#302a23;">${esc(document.getElementById("heroDesc").value)}</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                <tr><td style="background-color:#785a36;border-radius:2px;"><a href="${heroUrl}" style="display:inline-block;padding:13px 24px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">View Property on UrsulaWeinkauff.com &rarr;</a></td></tr>
+              </table>
+            </td>
+          </tr>
+          ${gridListings.length ? `
+          <tr><td class="mobile-pad" style="padding:22px 28px 6px 28px;">
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%"><tr><td style="border-top:1px solid #ded3bf;padding-top:22px;">
+              <p style="margin:0 0 4px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:#785a36;">More Featured Homes</p>
+              <h2 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:24px;line-height:30px;font-weight:500;color:#26231f;">Selected Southwest Florida Listings</h2>
+            </td></tr></table>
+          </td></tr>
+          <tr><td class="mobile-pad" style="padding:14px 28px 10px 28px;">
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">${rows.join("")}</table>
+          </td></tr>` : ""}
+          <tr><td class="mobile-pad" style="padding:4px 28px 22px 28px;">
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#f1eadc;border:1px solid #ded3bf;">
+              <tr><td align="center" style="padding:18px;">
+                <p style="margin:0 0 12px 0;font-family:Georgia,'Times New Roman',serif;font-size:17px;color:#26231f;">Looking for something specific in Bonita Springs, Estero, Naples, or Fort Myers?</p>
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto;"><tr><td style="background-color:#26231f;border-radius:2px;"><a href="https://ursulaweinkauff.com/quick-search" style="display:inline-block;padding:11px 22px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#ffffff;text-decoration:none;">Search All Live MLS Listings &rarr;</a></td></tr></table>
+              </td></tr>
+            </table>
+          </td></tr>
+          ${sharedFooter()}`;
+      } else {
+        bodyRows = `
+          ${sharedHeader("Market Update", "https://ursulaweinkauff.com/bonita-springs-estero-market-update")}
+          <tr>
+            <td class="mobile-pad" style="padding:28px 28px 16px 28px;">
+              <p style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:#785a36;">${esc(document.getElementById("nlEyebrow").value)}</p>
+              <h1 class="hero-title" style="margin:0 0 14px 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;font-weight:500;color:#26231f;">${esc(document.getElementById("nlHeadline").value)}</h1>
+              <p style="margin:0 0 18px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#302a23;">${esc(document.getElementById("nlIntro").value)}</p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:1px solid #b69a6d;background-color:#fffcf5;">
+                <tr><td style="padding:6px;"><a href="${esc(document.getElementById("nlVideoUrl").value)}" style="display:block;"><img src="${esc(document.getElementById("nlPhoto").value)}" alt="Southwest Florida Update" width="530" style="display:block;width:100%;max-width:530px;height:auto;"></a></td></tr>
+                <tr><td align="center" style="padding:12px 16px;background-color:#f1eadc;"><a href="${esc(document.getElementById("nlVideoUrl").value)}" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#785a36;text-decoration:none;">${esc(document.getElementById("nlVideoLabel").value)}</a></td></tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="mobile-pad" style="padding:12px 28px 22px 28px;">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-top:2px solid #b69a6d;background-color:#fbf8f1;margin-bottom:14px;">
+                <tr><td style="padding:16px 18px;">
+                  <h3 style="margin:0 0 6px 0;font-family:Georgia,'Times New Roman',serif;font-size:19px;color:#26231f;">${esc(document.getElementById("nlTip1Title").value)}</h3>
+                  <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:#302a23;">${esc(document.getElementById("nlTip1Body").value)}</p>
+                </td></tr>
+              </table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border-top:2px solid #b69a6d;background-color:#fbf8f1;margin-bottom:14px;">
+                <tr><td style="padding:16px 18px;">
+                  <h3 style="margin:0 0 6px 0;font-family:Georgia,'Times New Roman',serif;font-size:19px;color:#26231f;">${esc(document.getElementById("nlTip2Title").value)}</h3>
+                  <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:#302a23;">${esc(document.getElementById("nlTip2Body").value)}</p>
+                </td></tr>
+              </table>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#f1eadc;border:1px solid #ded3bf;">
+                <tr><td style="padding:18px 20px;">
+                  <p style="margin:0 0 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:#785a36;">Featured Listing Spotlight</p>
+                  <h3 style="margin:0 0 8px 0;font-family:Georgia,'Times New Roman',serif;font-size:21px;color:#26231f;">Explore Live Listings on UrsulaWeinkauff.com</h3>
+                  <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="background-color:#785a36;border-radius:2px;"><a href="https://ursulaweinkauff.com/office-listings" style="display:inline-block;padding:11px 20px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#ffffff;text-decoration:none;">Browse Featured Listings &rarr;</a></td></tr></table>
+                </td></tr>
+              </table>
+            </td>
+          </tr>
+          ${sharedFooter()}`;
+      }
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ursula Weinkauff | Southwest Florida Real Estate</title>
+  <style>
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #fbf8f1; color: #26231f; }
+    @media screen and (max-width: 620px) {
+      .email-container { width: 100% !important; }
+      .stack-col { display: block !important; width: 100% !important; max-width: 100% !important; padding-left: 0 !important; padding-right: 0 !important; }
+      .mobile-pad { padding-left: 20px !important; padding-right: 20px !important; }
+      .hero-title { font-size: 26px !important; line-height: 32px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#fbf8f1;font-family:'Open Sans',Arial,Helvetica,sans-serif;color:#26231f;">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">${preheader}</div>
+  <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#fbf8f1;">
+    <tr>
+      <td align="center" style="padding:0 12px 36px 12px;">
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" class="email-container" style="width:600px;max-width:600px;background-color:#fffcf5;border:1px solid #ded3bf;">
+          ${bodyRows}
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+    }
+
+    function updatePreview() {
+      const frame = document.getElementById("previewFrame");
+      frame.srcdoc = buildHtml();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    document.getElementById("templateType").addEventListener("change", (e) => {
+      const isListings = e.target.value === "listings";
+      document.getElementById("listingsFields").style.display = isListings ? "block" : "none";
+      document.getElementById("newsletterFields").style.display = isListings ? "none" : "block";
+      updatePreview();
+    });
+
+    document.querySelectorAll(".sidebar input, .sidebar textarea").forEach((el) => {
+      el.addEventListener("input", updatePreview);
+    });
+
+    document.getElementById("addCardBtn").addEventListener("click", () => {
+      gridListings.push({
+        community: "Estero",
+        address: "New Featured Listing",
+        specs: "3 BD · 2 BA · 2,000 SF",
+        price: "$795,000",
+        photo: "https://ursulaweinkauff.com/assets/fort-myers.jpg",
+        url: "https://ursulaweinkauff.com/quick-search"
+      });
+      renderGridEditor();
+      updatePreview();
+    });
+
+    document.getElementById("desktopViewBtn").addEventListener("click", () => {
+      document.getElementById("previewFrame").classList.remove("mobile");
+    });
+    document.getElementById("mobileViewBtn").addEventListener("click", () => {
+      document.getElementById("previewFrame").classList.add("mobile");
+    });
+
+    document.getElementById("copyRichBtn").addEventListener("click", async () => {
+      const html = buildHtml();
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/html": new Blob([html], { type: "text/html" }),
+            "text/plain": new Blob(["View this email in an HTML-capable mail client or visit https://ursulaweinkauff.com"], { type: "text/plain" })
+          })
+        ]);
+        showToast("Rich email copied — paste directly into Gmail, Outlook, or BombBomb!");
+      } catch {
+        await navigator.clipboard.writeText(html);
+        showToast("Copied HTML to clipboard!");
+      }
+    });
+
+    document.getElementById("copyHtmlBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(buildHtml());
+      showToast("Raw HTML copied!");
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([buildHtml()], { type: "text/html" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ursula-email-${document.getElementById("templateType").value}.html`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("Downloaded HTML file!");
+    });
+
+    renderGridEditor();
+    updatePreview();
+
+    // --- Live SNEAK / KMW IDX Integration ---
+    const IDX_BASE = "https://sneak-idx-worker.bonitaspringsrealtors.workers.dev";
+    const IDX_SITE = "ursula-weinkauff";
+    const TEAM_AGENTS = "633942,B3233500,B3512909";
+    let idxSessionToken = "";
+    let idxScope = "team";
+    let lastIdxListings = [];
+
+    function formatMoney(v) {
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0
+        ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n)
+        : "Contact for Price";
+    }
+
+    function formatOpenHouse(oh) {
+      if (!oh || !oh.OpenHouseDate) return "";
+      const d = new Date(oh.OpenHouseDate + "T12:00:00");
+      const dateStr = isNaN(d.getTime())
+        ? oh.OpenHouseDate
+        : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+      const timeStr = [oh.OpenHouseStartTime, oh.OpenHouseEndTime].filter(Boolean).join(" – ");
+      return timeStr ? `Open House ${dateStr} · ${timeStr}` : `Open House ${dateStr}`;
+    }
+
+    function listingToEmailFields(item) {
+      const price = formatMoney(item.ListPrice);
+      const beds = item.BedroomsTotal != null ? `${item.BedroomsTotal} BD` : "";
+      const baths = item.BathroomsTotalInteger != null ? `${item.BathroomsTotalInteger} BA` : "";
+      const sqft = item.LivingArea ? `${Number(item.LivingArea).toLocaleString("en-US")} SF` : "";
+      const specs = [beds, baths, sqft].filter(Boolean).join(" · ") || item.PropertySubType || "Southwest Florida";
+      const community = [item.SubdivisionName, item.City].filter(Boolean).join(" · ") || "Southwest Florida";
+      const ohText = formatOpenHouse(item.OpenHouse);
+      return {
+        address: item.UnparsedAddress || "Featured Southwest Florida Home",
+        community,
+        cityOnly: item.City || item.SubdivisionName || "Southwest Florida",
+        price,
+        beds: item.BedroomsTotal != null ? `${item.BedroomsTotal} Beds` : "—",
+        baths: item.BathroomsTotalInteger != null ? `${item.BathroomsTotalInteger} Baths` : "—",
+        sqft: item.LivingArea ? `${Number(item.LivingArea).toLocaleString("en-US")} Sq Ft` : "—",
+        specs,
+        photo: item.PrimaryPhoto || "https://ursulaweinkauff.com/assets/bonita-springs.jpg",
+        url: `https://ursulaweinkauff.com/quick-search?ccor_listing=${encodeURIComponent(item.ListingKey)}`,
+        eyebrow: ohText ? `Featured Residence · ${ohText}` : "Featured Southwest Florida Residence"
+      };
+    }
+
+    async function ensureIdxSession() {
+      if (idxSessionToken) return idxSessionToken;
+      const res = await fetch(`${IDX_BASE}/idx/v1/bootstrap?site=${encodeURIComponent(IDX_SITE)}`);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (!data.session) throw new Error("No session returned");
+      idxSessionToken = data.session;
+      return idxSessionToken;
+    }
+
+    async function searchIdxListings() {
+      const statusEl = document.getElementById("idxStatus");
+      const resultsEl = document.getElementById("idxResults");
+      const q = document.getElementById("idxQuery").value.trim();
+
+      statusEl.textContent = "Searching live MLS listings...";
+      try {
+        const token = await ensureIdxSession();
+        const params = new URLSearchParams({ site: IDX_SITE, limit: "12", sort: "newest" });
+        if (q) params.set("q", q);
+        if (idxScope === "team") params.set("agent", TEAM_AGENTS);
+        if (idxScope === "openhouse") params.set("openHouse", "1");
+
+        const res = await fetch(`${IDX_BASE}/idx/v1/search?${params.toString()}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error(`Search failed (${res.status})`);
+        const payload = await res.json();
+        lastIdxListings = Array.isArray(payload.data) ? payload.data : [];
+
+        if (!lastIdxListings.length) {
+          statusEl.textContent = "No matching active listings found. Try another search or switch to All Active MLS.";
+          resultsEl.innerHTML = "";
+          return;
+        }
+
+        statusEl.textContent = `Showing ${lastIdxListings.length} live listing${lastIdxListings.length === 1 ? "" : "s"} from KMW IDX.`;
+        resultsEl.innerHTML = lastIdxListings.map((item, i) => {
+          const f = listingToEmailFields(item);
+          return `
+            <div class="idx-item">
+              <img src="${esc(f.photo)}" alt="${esc(f.address)}">
+              <div>
+                <div class="idx-item-title">${esc(f.address)}</div>
+                <div class="idx-item-meta">${esc(f.price)} · ${esc(f.specs)}<br>${esc(f.community)}</div>
+                <div class="idx-item-actions">
+                  <button type="button" class="primary" data-hero-idx="${i}">Set as Hero</button>
+                  <button type="button" data-grid-idx="${i}">+ Add to Grid</button>
+                </div>
+              </div>
+            </div>`;
+        }).join("");
+
+        resultsEl.querySelectorAll("[data-hero-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const f = listingToEmailFields(lastIdxListings[Number(btn.dataset.heroIdx)]);
+            document.getElementById("templateType").value = "listings";
+            document.getElementById("listingsFields").style.display = "block";
+            document.getElementById("newsletterFields").style.display = "none";
+            document.getElementById("heroEyebrow").value = f.eyebrow;
+            document.getElementById("heroAddress").value = f.address;
+            document.getElementById("heroCommunity").value = f.community;
+            document.getElementById("heroPhoto").value = f.photo;
+            document.getElementById("heroPrice").value = f.price;
+            document.getElementById("heroBeds").value = f.beds;
+            document.getElementById("heroBaths").value = f.baths;
+            document.getElementById("heroSqft").value = f.sqft;
+            document.getElementById("heroUrl").value = f.url;
+            updatePreview();
+            showToast(`Set ${f.address} as Hero listing!`);
+          });
+        });
+
+        resultsEl.querySelectorAll("[data-grid-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const f = listingToEmailFields(lastIdxListings[Number(btn.dataset.gridIdx)]);
+            document.getElementById("templateType").value = "listings";
+            document.getElementById("listingsFields").style.display = "block";
+            document.getElementById("newsletterFields").style.display = "none";
+            gridListings.push({
+              community: f.cityOnly,
+              address: f.address,
+              specs: f.specs,
+              price: f.price,
+              photo: f.photo,
+              url: f.url
+            });
+            renderGridEditor();
+            updatePreview();
+            showToast(`Added ${f.address} to listing grid!`);
+          });
+        });
+      } catch (err) {
+        const isLocal = window.location.protocol === "file:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        statusEl.innerHTML = isLocal
+          ? 'Live MLS search requires the production origin. Open <a href="https://ursulaweinkauff.com/email-studio.html" target="_blank" style="color:#785a36;font-weight:700;">ursulaweinkauff.com/email-studio.html</a> to pull live listings, or edit fields manually below.'
+          : `Unable to load live listings (${esc(err.message)}). You can still edit fields manually below.`;
+        resultsEl.innerHTML = "";
+      }
+    }
+
+    document.querySelectorAll("[data-idx-scope]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("[data-idx-scope]").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        idxScope = chip.dataset.idxScope;
+        searchIdxListings();
+      });
+    });
+
+    document.getElementById("idxSearchBtn").addEventListener("click", searchIdxListings);
+    document.getElementById("idxQuery").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchIdxListings();
+      }
+    });
+
+    searchIdxListings();
+  </script>
+</body>
+</html>
