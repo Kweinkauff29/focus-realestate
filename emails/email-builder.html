@@ -377,6 +377,7 @@
           <button class="idx-chip active" data-idx-scope="team" type="button">Ursula &amp; Team</button>
           <button class="idx-chip" data-idx-scope="openhouse" type="button">Open Houses</button>
           <button class="idx-chip" data-idx-scope="all" type="button">All Active MLS</button>
+          <button class="mini-btn" id="autoFillIdxBtn" type="button" title="Auto-fill Hero + Grid + MLS Photos from results">Auto-Fill Email</button>
         </div>
         <p class="idx-status" id="idxStatus">Connecting to live MLS feed...</p>
         <div class="idx-results" id="idxResults"></div>
@@ -2001,31 +2002,76 @@ Return ONLY a valid JSON object (no extra commentary) with these exact keys:
             </div>`;
         }).join("");
 
+        async function applyHeroListing(raw, openPicker = true) {
+          const f = listingToEmailFields(raw);
+          document.getElementById("templateType").value = "listings";
+          document.getElementById("listingsFields").style.display = "block";
+          document.getElementById("newsletterFields").style.display = "none";
+          document.getElementById("showHero").checked = true;
+          document.getElementById("heroInputsWrap").style.display = "block";
+          document.getElementById("heroEyebrow").value = f.eyebrow;
+          document.getElementById("heroAddress").value = f.address;
+          document.getElementById("heroCommunity").value = f.community;
+          document.getElementById("heroPhoto").value = f.photo;
+          document.getElementById("heroPrice").value = f.price;
+          document.getElementById("heroBeds").value = f.beds;
+          document.getElementById("heroBaths").value = f.baths;
+          document.getElementById("heroSqft").value = f.sqft;
+          document.getElementById("heroUrl").value = f.url;
+          heroGalleryPhotos = [];
+          updatePreview();
+
+          try {
+            const [photos, remarks] = await Promise.all([
+              loadListingMedia(raw.ListingKey).catch(() => []),
+              loadListingRemarks(raw.ListingKey).catch(() => "")
+            ]);
+            if (photos.length) {
+              if (!f.photo || f.photo.includes("ursulaweinkauff.com/assets/")) {
+                document.getElementById("heroPhoto").value = photos[0];
+              }
+              const mainPhoto = document.getElementById("heroPhoto").value;
+              heroGalleryPhotos = photos.filter((u) => u !== mainPhoto).slice(0, 4);
+            }
+            if (remarks) document.getElementById("heroDesc").value = remarks;
+            updatePreview();
+            if (openPicker) openPhotoPicker({ listingKey: raw.ListingKey, address: f.address, mode: "hero" });
+          } catch {}
+        }
+
+        async function autoFillFromIdx(silent = false) {
+          if (!lastIdxListings.length) return;
+          await applyHeroListing(lastIdxListings[0], false);
+          gridListings.length = 0;
+          lastIdxListings.slice(1, 5).forEach((raw) => {
+            const f = listingToEmailFields(raw);
+            gridListings.push({
+              listingKey: raw.ListingKey,
+              community: f.cityOnly,
+              address: f.address,
+              specs: f.specs,
+              price: f.price,
+              photo: f.photo,
+              url: f.url
+            });
+          });
+          renderGridEditor();
+          updatePreview();
+          if (!silent) showToast(`Auto-filled Hero + ${gridListings.length} Grid listings with live MLS photos!`);
+        }
+
+        if (!window.__didInitialIdxAutoFill && lastIdxListings.length) {
+          window.__didInitialIdxAutoFill = true;
+          autoFillFromIdx(true);
+        }
+
+        document.getElementById("autoFillIdxBtn").onclick = () => autoFillFromIdx(false);
+
         resultsEl.querySelectorAll("[data-hero-idx]").forEach((btn) => {
           btn.addEventListener("click", async () => {
             const raw = lastIdxListings[Number(btn.dataset.heroIdx)];
-            const f = listingToEmailFields(raw);
-            document.getElementById("templateType").value = "listings";
-            document.getElementById("listingsFields").style.display = "block";
-            document.getElementById("newsletterFields").style.display = "none";
-            document.getElementById("heroEyebrow").value = f.eyebrow;
-            document.getElementById("heroAddress").value = f.address;
-            document.getElementById("heroCommunity").value = f.community;
-            document.getElementById("heroPhoto").value = f.photo;
-            document.getElementById("heroPrice").value = f.price;
-            document.getElementById("heroBeds").value = f.beds;
-            document.getElementById("heroBaths").value = f.baths;
-            document.getElementById("heroSqft").value = f.sqft;
-            document.getElementById("heroUrl").value = f.url;
-            heroGalleryPhotos = [];
-            updatePreview();
-            showToast(`Set ${f.address} as Hero listing!`);
-            openPhotoPicker({ listingKey: raw.ListingKey, address: f.address, mode: "hero" });
-            const remarks = await loadListingRemarks(raw.ListingKey);
-            if (remarks) {
-              document.getElementById("heroDesc").value = remarks;
-              updatePreview();
-            }
+            showToast(`Loading ${raw.UnparsedAddress || "listing"} + MLS photos...`);
+            await applyHeroListing(raw, true);
           });
         });
 
