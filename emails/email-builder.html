@@ -359,6 +359,7 @@
     <div class="actions" style="align-items:center;">
       <input id="testToInput" type="text" placeholder="Test emails (comma-separated)" value="ursulaweinkauff@gmail.com" style="width:260px;padding:8px 10px;border:1px solid var(--rule);border-radius:3px;background:#fffcf5;color:#26231f;font-size:12px;">
       <button class="btn" id="sendTestBtn" type="button">Send Test Email</button>
+      <button class="btn secondary" id="saveDraftHeaderBtn" type="button">Save Draft</button>
       <button class="btn secondary" id="copyRichBtn" type="button">Copy Email</button>
       <button class="btn secondary" id="copyHtmlBtn" type="button">Copy HTML</button>
       <button class="btn secondary" id="downloadBtn" type="button">Download</button>
@@ -465,6 +466,21 @@
           </div>
 
           <button type="button" class="btn" id="sendToListBtn" style="width:100%;margin-top:10px;">Send Email to Selected List</button>
+        </div>
+      </div>
+
+      <div class="idx-panel" style="background:#fff;">
+        <div class="section-title" style="margin-top:0;display:flex;justify-content:space-between;align-items:center;">
+          <span>Saved Drafts &amp; Past Emails (D1)</span>
+          <button type="button" class="mini-btn" id="toggleDraftsBtn">Show / Hide</button>
+        </div>
+        <div id="draftsPanelBody" style="display:none;">
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <button type="button" class="btn light" id="saveDraftBtn" style="flex:1;padding:6px;">+ Save Current as Draft</button>
+            <button type="button" class="mini-btn" id="refreshDraftsBtn">Refresh</button>
+          </div>
+          <p class="idx-status" id="draftsStatus">Open to view saved drafts &amp; sent emails.</p>
+          <div id="draftsListContainer" style="margin-top:6px;max-height:220px;overflow-y:auto;border:1px solid var(--line);background:var(--paper);padding:4px;"></div>
         </div>
       </div>
 
@@ -1883,11 +1899,12 @@ Return ONLY a valid JSON object (no extra commentary) with these exact keys:
         const res = await fetch(`${IDX_BASE}/idx/v1/email-studio/send-list?site=${encodeURIComponent(IDX_SITE)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ listId, subject, html: buildHtml() })
+          body: JSON.stringify({ listId, listName: listObj.name, subject, html: buildHtml(), state: captureStudioState() })
         });
         const data = await res.json();
         if (!res.ok || !data.success) throw new Error(data.message || data.error || `HTTP ${res.status}`);
         showToast(`Campaign sent: ${data.sent} delivered (${data.failed || 0} failed)!`);
+        loadStudioDrafts();
       } catch (err) {
         showToast(`Campaign send failed: ${err.message}`);
       } finally {
@@ -1895,6 +1912,235 @@ Return ONLY a valid JSON object (no extra commentary) with these exact keys:
         btn.textContent = "Send Email to Selected List";
       }
     });
+
+    // --- D1 Saved Drafts & Past Emails ---
+    let currentDraftId = "";
+    let studioDrafts = [];
+
+    function captureStudioState() {
+      const val = (id) => document.getElementById(id)?.value ?? "";
+      const chk = (id) => Boolean(document.getElementById(id)?.checked);
+      return {
+        mode: val("templateType"),
+        emailSubject: val("emailSubject"),
+        preheader: val("preheader"),
+        showHero: chk("showHero"),
+        heroEyebrow: val("heroEyebrow"),
+        heroAddress: val("heroAddress"),
+        heroCommunity: val("heroCommunity"),
+        heroPhoto: val("heroPhoto"),
+        heroPrice: val("heroPrice"),
+        heroBeds: val("heroBeds"),
+        heroBaths: val("heroBaths"),
+        heroSqft: val("heroSqft"),
+        heroDesc: val("heroDesc"),
+        heroUrl: val("heroUrl"),
+        heroCtaLabel: val("heroCtaLabel"),
+        heroGalleryPhotos: [...heroGalleryPhotos],
+        gridEyebrow: val("gridEyebrow"),
+        gridHeading: val("gridHeading"),
+        gridListings: gridListings.map((g) => ({ ...g })),
+        showSearchBanner: chk("showSearchBanner"),
+        searchBannerText: val("searchBannerText"),
+        searchBannerBtn: val("searchBannerBtn"),
+        searchBannerUrl: val("searchBannerUrl"),
+        nlEyebrow: val("nlEyebrow"),
+        nlHeadline: val("nlHeadline"),
+        nlIntro: val("nlIntro"),
+        showNlVideo: chk("showNlVideo"),
+        nlPhoto: val("nlPhoto"),
+        nlVideoUrl: val("nlVideoUrl"),
+        nlVideoLabel: val("nlVideoLabel"),
+        nlHighlights: nlHighlights.map((h) => ({ ...h })),
+        showNlPulse: chk("showNlPulse"),
+        nlPulseTitle: val("nlPulseTitle"),
+        nlPulseItems: val("nlPulseItems"),
+        nlClosing: val("nlClosing"),
+        showNlSpotlight: chk("showNlSpotlight"),
+        socialCaption: document.getElementById("aiSocialText")?.textContent || "",
+        videoScript: document.getElementById("aiVideoScriptText")?.textContent || ""
+      };
+    }
+
+    function restoreStudioState(st) {
+      if (!st || typeof st !== "object") return;
+      const setVal = (id, v) => { if (v !== undefined && document.getElementById(id)) document.getElementById(id).value = v; };
+      const setChk = (id, v) => { if (v !== undefined && document.getElementById(id)) document.getElementById(id).checked = Boolean(v); };
+
+      if (st.mode === "listings" || st.mode === "newsletter") {
+        setVal("templateType", st.mode);
+        const isListings = st.mode === "listings";
+        document.getElementById("listingsFields").style.display = isListings ? "block" : "none";
+        document.getElementById("newsletterFields").style.display = isListings ? "none" : "block";
+      }
+      setVal("emailSubject", st.emailSubject);
+      setVal("preheader", st.preheader);
+      setChk("showHero", st.showHero);
+      document.getElementById("heroInputsWrap").style.display = document.getElementById("showHero").checked ? "block" : "none";
+      setVal("heroEyebrow", st.heroEyebrow);
+      setVal("heroAddress", st.heroAddress);
+      setVal("heroCommunity", st.heroCommunity);
+      setVal("heroPhoto", st.heroPhoto);
+      setVal("heroPrice", st.heroPrice);
+      setVal("heroBeds", st.heroBeds);
+      setVal("heroBaths", st.heroBaths);
+      setVal("heroSqft", st.heroSqft);
+      setVal("heroDesc", st.heroDesc);
+      setVal("heroUrl", st.heroUrl);
+      setVal("heroCtaLabel", st.heroCtaLabel);
+      heroGalleryPhotos = Array.isArray(st.heroGalleryPhotos) ? [...st.heroGalleryPhotos] : [];
+      setVal("gridEyebrow", st.gridEyebrow);
+      setVal("gridHeading", st.gridHeading);
+      if (Array.isArray(st.gridListings)) {
+        gridListings.length = 0;
+        st.gridListings.forEach((g) => gridListings.push({ ...g }));
+        renderGridEditor();
+      }
+      setChk("showSearchBanner", st.showSearchBanner);
+      setVal("searchBannerText", st.searchBannerText);
+      setVal("searchBannerBtn", st.searchBannerBtn);
+      setVal("searchBannerUrl", st.searchBannerUrl);
+      setVal("nlEyebrow", st.nlEyebrow);
+      setVal("nlHeadline", st.nlHeadline);
+      setVal("nlIntro", st.nlIntro);
+      setChk("showNlVideo", st.showNlVideo);
+      setVal("nlPhoto", st.nlPhoto);
+      setVal("nlVideoUrl", st.nlVideoUrl);
+      setVal("nlVideoLabel", st.nlVideoLabel);
+      if (Array.isArray(st.nlHighlights)) {
+        nlHighlights.length = 0;
+        st.nlHighlights.forEach((h) => nlHighlights.push({ ...h }));
+        renderNlHighlightsEditor();
+      }
+      setChk("showNlPulse", st.showNlPulse);
+      setVal("nlPulseTitle", st.nlPulseTitle);
+      setVal("nlPulseItems", st.nlPulseItems);
+      setVal("nlClosing", st.nlClosing);
+      setChk("showNlSpotlight", st.showNlSpotlight);
+
+      if (st.socialCaption) {
+        document.getElementById("aiSocialBox").style.display = "block";
+        document.getElementById("aiSocialText").textContent = st.socialCaption;
+      }
+      if (st.videoScript) {
+        document.getElementById("aiVideoScriptBox").style.display = "block";
+        document.getElementById("aiVideoScriptText").textContent = st.videoScript;
+      }
+      updatePreview();
+    }
+
+    async function loadStudioDrafts() {
+      const statusEl = document.getElementById("draftsStatus");
+      const box = document.getElementById("draftsListContainer");
+      statusEl.textContent = "Loading saved drafts & past emails...";
+      try {
+        const token = await ensureIdxSession();
+        const res = await fetch(`${IDX_BASE}/idx/v1/email-studio/drafts?site=${encodeURIComponent(IDX_SITE)}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || `HTTP ${res.status}`);
+        studioDrafts = data.drafts || [];
+        statusEl.textContent = `${studioDrafts.length} saved email${studioDrafts.length === 1 ? "" : "s"} in Cloudflare D1.`;
+        if (!studioDrafts.length) {
+          box.innerHTML = `<div style="padding:8px;font-size:11px;color:#655e53;">No saved drafts yet. Click "+ Save Current as Draft" above.</div>`;
+          return;
+        }
+        box.innerHTML = studioDrafts.map((d) => {
+          const badge = d.status === "sent"
+            ? `<span style="background:#302a23;color:#ecd5a8;padding:1px 5px;border-radius:2px;font-size:9px;text-transform:uppercase;">Sent${d.list_name ? " · " + esc(d.list_name) : ""}</span>`
+            : `<span style="background:#f1eadc;color:#785a36;border:1px solid #b69a6d;padding:1px 5px;border-radius:2px;font-size:9px;text-transform:uppercase;">Draft</span>`;
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px;border-bottom:1px solid #ded3bf;font-size:11px;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:700;color:#26231f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(d.title || d.subject)}</div>
+                <div style="margin-top:2px;color:#655e53;">${badge} <span>${esc((d.updated_at || "").slice(0, 16))}</span></div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="mini-btn" data-load-draft="${esc(d.id)}">Load</button>
+                ${d.view_url ? `<a href="${esc(d.view_url)}" target="_blank" class="mini-btn" style="text-decoration:none;">View</a>` : ""}
+                <button type="button" class="mini-btn danger" data-del-draft="${esc(d.id)}">&times;</button>
+              </div>
+            </div>`;
+        }).join("");
+
+        box.querySelectorAll("[data-load-draft]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            try {
+              const token = await ensureIdxSession();
+              const res = await fetch(`${IDX_BASE}/idx/v1/email-studio/drafts/${encodeURIComponent(btn.dataset.loadDraft)}?site=${encodeURIComponent(IDX_SITE)}`, {
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              const data = await res.json();
+              if (!res.ok || !data.success) throw new Error(data.error || `HTTP ${res.status}`);
+              currentDraftId = data.draft.status === "draft" ? data.draft.id : "";
+              restoreStudioState(data.draft.state);
+              showToast(`Loaded "${data.draft.title}"!`);
+            } catch (err) {
+              showToast(`Failed to load draft: ${err.message}`);
+            }
+          });
+        });
+
+        box.querySelectorAll("[data-del-draft]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            try {
+              const token = await ensureIdxSession();
+              await fetch(`${IDX_BASE}/idx/v1/email-studio/drafts/${encodeURIComponent(btn.dataset.delDraft)}?site=${encodeURIComponent(IDX_SITE)}`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              if (currentDraftId === btn.dataset.delDraft) currentDraftId = "";
+              loadStudioDrafts();
+              showToast("Deleted saved email.");
+            } catch (err) {
+              showToast(`Delete failed: ${err.message}`);
+            }
+          });
+        });
+      } catch (err) {
+        statusEl.textContent = `Open on ursulaweinkauff.com/email-studio.html to use D1 drafts (${err.message}).`;
+      }
+    }
+
+    async function saveCurrentDraft() {
+      const subject = document.getElementById("emailSubject").value.trim();
+      const defaultTitle = subject || document.getElementById("nlHeadline").value.trim() || document.getElementById("heroAddress").value.trim() || "Email Draft";
+      const title = prompt("Draft name:", defaultTitle);
+      if (!title || !title.trim()) return;
+      try {
+        const token = await ensureIdxSession();
+        const res = await fetch(`${IDX_BASE}/idx/v1/email-studio/drafts?site=${encodeURIComponent(IDX_SITE)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            id: currentDraftId || undefined,
+            title: title.trim(),
+            mode: document.getElementById("templateType").value,
+            subject,
+            state: captureStudioState()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || `HTTP ${res.status}`);
+        currentDraftId = data.id;
+        showToast(`Saved draft "${data.title}" to Cloudflare D1!`);
+        document.getElementById("draftsPanelBody").style.display = "block";
+        loadStudioDrafts();
+      } catch (err) {
+        showToast(`Save draft failed: ${err.message}`);
+      }
+    }
+
+    document.getElementById("toggleDraftsBtn").addEventListener("click", () => {
+      const body = document.getElementById("draftsPanelBody");
+      const opening = body.style.display === "none";
+      body.style.display = opening ? "block" : "none";
+      if (opening) loadStudioDrafts();
+    });
+    document.getElementById("saveDraftBtn").addEventListener("click", saveCurrentDraft);
+    document.getElementById("saveDraftHeaderBtn").addEventListener("click", saveCurrentDraft);
+    document.getElementById("refreshDraftsBtn").addEventListener("click", loadStudioDrafts);
 
     async function loadListingMedia(listingKey) {
       if (mediaCache.has(listingKey)) return mediaCache.get(listingKey);
