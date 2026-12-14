@@ -71,12 +71,12 @@ test("exports working luxury filters and the enhanced about page", async () => {
 
 test("exports every known route and its shared client assets", async () => {
   const files = await readdir(outputRoot, { recursive: true });
-  const htmlFiles = files.filter((file) => file.endsWith(".html"));
+  const htmlFiles = new Set(files.filter((file) => file.endsWith(".html")).map((file) => file.replaceAll("\\", "/")));
 
   const legacyPaths = JSON.parse(await readFile(new URL("./fixtures/legacy-sitemap.json", import.meta.url), "utf8"));
   for (const legacyPath of legacyPaths) {
     const outputPath = legacyPath === "/" ? "index.html" : `${legacyPath.slice(1)}.html`;
-    assert.ok(htmlFiles.includes(outputPath), `Missing legacy sitemap route ${legacyPath}`);
+    assert.ok(htmlFiles.has(outputPath), `Missing legacy sitemap route ${legacyPath}`);
   }
   await Promise.all([
     access(new URL("about-us.html", outputRoot)),

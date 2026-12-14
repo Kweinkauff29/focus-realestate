@@ -4,6 +4,7 @@ import "./globals.css";
 import "./editorial.css";
 import { sitePath } from "./site-path";
 import { WebsiteAssistant } from "./website-assistant";
+import { WebsiteTraffic } from "./website-traffic";
 
 import { siteOrigin } from "./search-config.mjs";
 
@@ -35,5 +36,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     "--sunset-background-image": `url("${sitePath("/assets/naples-pier-sunset-rolando-yera.webp")}")`,
   } as CSSProperties;
 
-  return <html lang="en"><body style={assetStyles}>{children}<WebsiteAssistant /></body></html>;
+  return <html lang="en"><body style={assetStyles}>{children}<WebsiteAssistant /><WebsiteTraffic /></body></html>;
 }
