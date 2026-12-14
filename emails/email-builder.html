@@ -1388,6 +1388,48 @@ Return ONLY a valid JSON object (no extra commentary) filling ALL text fields be
       showToast("ChatGPT prompt copied! Paste into ChatGPT, then paste the JSON reply below.");
     });
 
+    function parseChatGptJson(raw) {
+      let s = String(raw || "").trim();
+      s = s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      const firstBrace = s.indexOf("{");
+      const lastBrace = s.lastIndexOf("}");
+      if (firstBrace >= 0 && lastBrace > firstBrace) {
+        s = s.slice(firstBrace, lastBrace + 1);
+      }
+      // Fix markdown-escaped line continuations and stray backslashes like https\:// or \#
+      s = s.replace(/\\\r?\n/g, "\n");
+      s = s.replace(/\\([:#.\-_()\[\]*])/g, "$1");
+      // Escape raw newlines/tabs inside JSON string literals
+      let out = "";
+      let inStr = false;
+      let escNext = false;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (escNext) {
+          out += ch;
+          escNext = false;
+          continue;
+        }
+        if (ch === "\\" && inStr) {
+          out += ch;
+          escNext = true;
+          continue;
+        }
+        if (ch === '"') {
+          inStr = !inStr;
+          out += ch;
+          continue;
+        }
+        if (inStr && ch === "\n") { out += "\\n"; continue; }
+        if (inStr && ch === "\r") { continue; }
+        if (inStr && ch === "\t") { out += "\\t"; continue; }
+        out += ch;
+      }
+      // Remove trailing commas before } or ]
+      out = out.replace(/,\s*([}\]])/g, "$1");
+      return JSON.parse(out);
+    }
+
     document.getElementById("applyAiBtn").addEventListener("click", () => {
       const raw = document.getElementById("aiPasteBox").value.trim();
       if (!raw) {
@@ -1395,8 +1437,7 @@ Return ONLY a valid JSON object (no extra commentary) filling ALL text fields be
         return;
       }
       try {
-        const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-        const data = JSON.parse(cleaned);
+        const data = parseChatGptJson(raw);
 
         if (data.subject) document.getElementById("emailSubject").value = data.subject;
         if (data.preheader) document.getElementById("preheader").value = data.preheader;
