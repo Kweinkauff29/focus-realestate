@@ -565,7 +565,10 @@
 
         <div class="section-title">Newsletter Highlights / Tips</div>
         <div id="nlHighlightsContainer"></div>
-        <button class="btn light" id="addNlHighlightBtn" type="button" style="margin-top:10px;width:100%;">+ Add Highlight</button>
+        <div class="row2" style="margin-top:10px;">
+          <button class="btn light" id="addNlHighlightBtn" type="button">+ Add Highlight</button>
+          <button class="btn light" id="shuffleNlPhotosBtn" type="button">Mix SWFL Photos</button>
+        </div>
 
         <div class="section-title">SWFL Market Pulse / Takeaways</div>
         <label class="toggle-row">
@@ -1489,13 +1492,18 @@ ${voiceover || "(No voiceover generated yet — generate or paste your single-pa
         : "";
 
       const targetMode = style === "listings" || style === "just_listed_sold" ? "listings" : "newsletter";
+      const photoMenu = SWFL_ROYALTY_FREE_PHOTOS.map((p) => `- ${p.label}: ${p.url}`).join("\n");
       const promptText = `You are writing an extensive, editorial-quality real estate email, video script, and social media post for Ursula Weinkauff PA (Broker Associate, Focus Group by Local Real Estate, Southwest Florida: Bonita Springs, Estero, Naples, Fort Myers; website ursulaweinkauff.com).
 Tone: Warm, knowledgeable, trustworthy, thoughtful, editorial luxury (never pushy, generic, or salesy). Write with rich local Southwest Florida detail (communities, seasonal rhythms, lifestyle, buyer/seller nuances).
 Campaign Type: ${style}
 Notes / Topic: ${notes}${listingContext}${avoidBlock}
+Available Royalty-Free SWFL Photos (pick a DIFFERENT photoUrl for "nlPhoto" and for each highlight so every email looks fresh and varied):
+${photoMenu}
+
 Make the email thorough and high-value (not brief or generic):
 - "nlIntro": 2-3 well-crafted paragraphs separated by \\n\\n.
-- "highlights": 4-5 substantive sections, each 4-6 detailed sentences (2 short paragraphs separated by \\n\\n where helpful) plus a specific "photoHint".
+- "nlPhoto": choose one royalty-free SWFL photo URL from the list above that fits the topic.
+- "highlights": 4-5 substantive sections, each 4-6 detailed sentences (2 short paragraphs separated by \\n\\n where helpful), a distinct "photoUrl" from the list above (do not repeat the same photo in one email), plus a specific "photoHint".
 - "marketSnapshot": a 3-bullet Southwest Florida takeaway box.
 - "closingNote": a warm 1-paragraph sign-off inviting replies or a call to 239-297-2777 (noting English or German service).
 - "heroDesc": 2 rich paragraphs separated by \\n\\n describing the architecture, lifestyle, and location.
@@ -1516,12 +1524,13 @@ Return ONLY a valid JSON object (no extra commentary) with these exact keys:
   "nlEyebrow": "Short uppercase eyebrow for newsletter (e.g. Note From Ursula)",
   "nlHeadline": "Fresh, engaging newsletter headline",
   "nlIntro": "2-3 warm, detailed paragraphs separated by \\n\\n",
+  "nlPhoto": "https://ursulaweinkauff.com/assets/naples-pier-sunset-rolando-yera.webp",
   "nlVideoLabel": "▶ Watch Ursula's Video Update on YouTube →",
   "highlights": [
-    { "title": "1. First detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoHint": "Specific photo suggestion Ursula should add here", "linkLabel": "", "linkUrl": "" },
-    { "title": "2. Second detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoHint": "Specific photo suggestion", "linkLabel": "", "linkUrl": "" },
-    { "title": "3. Third detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoHint": "Specific photo suggestion", "linkLabel": "", "linkUrl": "" },
-    { "title": "4. Fourth detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoHint": "Specific photo suggestion", "linkLabel": "Request a Free Market Analysis →", "linkUrl": "https://ursulaweinkauff.com/free-market-analysis" }
+    { "title": "1. First detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://ursulaweinkauff.com/assets/swfl-coast-aerial-alex-perez.webp", "photoHint": "Specific photo suggestion Ursula should add here", "linkLabel": "", "linkUrl": "" },
+    { "title": "2. Second detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://ursulaweinkauff.com/assets/bonita-springs.jpg", "photoHint": "Specific photo suggestion", "linkLabel": "", "linkUrl": "" },
+    { "title": "3. Third detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://ursulaweinkauff.com/assets/estero.jpg", "photoHint": "Specific photo suggestion", "linkLabel": "", "linkUrl": "" },
+    { "title": "4. Fourth detailed section title", "body": "4-6 sentences of substantive, actionable local insight.", "photoUrl": "https://ursulaweinkauff.com/assets/fort-myers-beach.jpg", "photoHint": "Specific photo suggestion", "linkLabel": "Request a Free Market Analysis →", "linkUrl": "https://ursulaweinkauff.com/free-market-analysis" }
   ],
   "marketSnapshot": {
     "title": "Southwest Florida Market Pulse",
@@ -1619,6 +1628,7 @@ Return ONLY a valid JSON object (no extra commentary) with these exact keys:
         if (data.nlHeadline || data.headline) document.getElementById("nlHeadline").value = data.nlHeadline || data.headline;
         if (data.nlIntro || data.intro) document.getElementById("nlIntro").value = data.nlIntro || data.intro;
         if (data.nlVideoLabel) document.getElementById("nlVideoLabel").value = data.nlVideoLabel;
+        if (data.nlPhoto) document.getElementById("nlPhoto").value = data.nlPhoto;
         if (data.marketSnapshot) {
           if (data.marketSnapshot.title) document.getElementById("nlPulseTitle").value = data.marketSnapshot.title;
           if (Array.isArray(data.marketSnapshot.items)) {
@@ -1628,13 +1638,14 @@ Return ONLY a valid JSON object (no extra commentary) with these exact keys:
         if (data.closingNote) document.getElementById("nlClosing").value = data.closingNote;
 
         if (Array.isArray(data.highlights) && data.highlights.length) {
+          const pool = shuffledSwflPhotos();
           nlHighlights.length = 0;
-          data.highlights.forEach((h) => {
+          data.highlights.forEach((h, idx) => {
             nlHighlights.push({
               title: String(h.title || ""),
               body: String(h.body || ""),
               photoHint: String(h.photoHint || ""),
-              photoUrl: String(h.photoUrl || ""),
+              photoUrl: String(h.photoUrl || pool[idx % pool.length].url),
               linkLabel: String(h.linkLabel || ""),
               linkUrl: String(h.linkUrl || "")
             });
@@ -1662,6 +1673,37 @@ Return ONLY a valid JSON object (no extra commentary) with these exact keys:
       } catch (err) {
         showToast(`Could not parse JSON: ${err.message}`);
       }
+    });
+
+    const SWFL_ROYALTY_FREE_PHOTOS = [
+      { label: "Naples Pier Sunset (Unsplash Royalty-Free)", url: "https://ursulaweinkauff.com/assets/naples-pier-sunset-rolando-yera.webp" },
+      { label: "SWFL Coast Aerial (Unsplash Royalty-Free)", url: "https://ursulaweinkauff.com/assets/swfl-coast-aerial-alex-perez.webp" },
+      { label: "Fort Myers Beach Coastline", url: "https://ursulaweinkauff.com/assets/fort-myers-beach.jpg" },
+      { label: "Bonita Springs Neighborhood", url: "https://ursulaweinkauff.com/assets/bonita-springs.jpg" },
+      { label: "Estero Community", url: "https://ursulaweinkauff.com/assets/estero.jpg" },
+      { label: "Naples Coastal Living", url: "https://ursulaweinkauff.com/assets/naples.jpg" },
+      { label: "Fort Myers Waterfront", url: "https://ursulaweinkauff.com/assets/fort-myers.jpg" },
+      { label: "Southwest Florida Palms & Sky", url: "https://ursulaweinkauff.com/assets/hero-southwest-florida.jpg" }
+    ];
+
+    function shuffledSwflPhotos() {
+      const copy = [...SWFL_ROYALTY_FREE_PHOTOS];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    document.getElementById("shuffleNlPhotosBtn").addEventListener("click", () => {
+      const pool = shuffledSwflPhotos();
+      nlHighlights.forEach((h, idx) => {
+        h.photoUrl = pool[idx % pool.length].url;
+      });
+      document.getElementById("nlPhoto").value = pool[nlHighlights.length % pool.length].url;
+      renderNlHighlightsEditor();
+      updatePreview();
+      showToast("Mixed royalty-free SWFL photos across newsletter sections!");
     });
 
     // --- Live SNEAK / KMW IDX Integration ---
