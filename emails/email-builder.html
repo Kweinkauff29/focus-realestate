@@ -326,6 +326,7 @@
     </div>
     <div class="actions">
       <button class="btn" id="copyRichBtn" type="button">Copy Email (Gmail / Outlook / BombBomb)</button>
+      <button class="btn secondary" id="sendTestBtn" type="button">Send Test Email</button>
       <button class="btn secondary" id="copyHtmlBtn" type="button">Copy Raw HTML</button>
       <button class="btn secondary" id="downloadBtn" type="button">Download .html</button>
     </div>
@@ -846,6 +847,33 @@
       a.click();
       URL.revokeObjectURL(a.href);
       showToast("Downloaded HTML file!");
+    });
+
+    document.getElementById("sendTestBtn").addEventListener("click", async () => {
+      const isLocalServer = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") && window.location.port;
+      if (!isLocalServer) {
+        alert("For security, Mailjet API keys stay on your local machine.\n\nTo send a test email:\n1. Click 'Download .html' above\n2. Run: node emails/send-test-email.mjs --to \"ursulaweinkauff@gmail.com,you@example.com\" --file ~/Downloads/ursula-email-listings.html\n\nOr run 'node emails/studio-server.mjs' locally and open http://127.0.0.1:3456/");
+        return;
+      }
+      const to = prompt("Send test email to (comma-separated):", "ursulaweinkauff@gmail.com");
+      if (!to) return;
+      const defaultSubj = document.getElementById("templateType").value === "listings"
+        ? `${document.getElementById("heroAddress").value} | Featured Southwest Florida Listings`
+        : document.getElementById("nlHeadline").value;
+      const subject = prompt("Email subject:", defaultSubj) || defaultSubj;
+      showToast("Sending test email via Mailjet...");
+      try {
+        const res = await fetch("/api/send-test", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ to, subject, html: buildHtml() })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        showToast(`Test email sent to ${to}!`);
+      } catch (err) {
+        alert(`Failed to send test email: ${err.message}`);
+      }
     });
 
     renderGridEditor();
