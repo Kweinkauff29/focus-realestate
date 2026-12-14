@@ -411,8 +411,8 @@
           <label for="heroCommunity">Community &amp; City</label>
           <input id="heroCommunity" value="Pelican Landing · Bonita Springs, FL 34134">
 
-          <label for="heroPhoto">Photo URL</label>
-          <input id="heroPhoto" value="https://ursulaweinkauff.com/assets/bonita-springs.jpg">
+          <label for="heroPhoto">Photo or YouTube Video URL</label>
+          <input id="heroPhoto" value="https://ursulaweinkauff.com/assets/bonita-springs.jpg" placeholder="https://... or YouTube link">
 
           <div class="row4">
             <div><label for="heroPrice">Price</label><input id="heroPrice" value="$1,295,000"></div>
@@ -466,8 +466,8 @@
           <span>Show Video / Hero Banner</span>
           <input type="checkbox" id="showNlVideo" checked>
         </label>
-        <label for="nlPhoto">Video Thumbnail / Hero Photo URL</label>
-        <input id="nlPhoto" value="https://ursulaweinkauff.com/assets/fort-myers-beach.jpg">
+        <label for="nlPhoto">Photo or YouTube Video URL</label>
+        <input id="nlPhoto" value="https://ursulaweinkauff.com/assets/fort-myers-beach.jpg" placeholder="https://... or YouTube link">
 
         <label for="nlVideoUrl">Video or Article Link</label>
         <input id="nlVideoUrl" value="https://www.youtube.com/UrsulaWeinkauff">
@@ -795,6 +795,53 @@
         </tr>`;
     }
 
+    function extractYouTubeId(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "";
+      try {
+        const u = new URL(val);
+        const host = u.hostname.replace(/^www\./, "").toLowerCase();
+        if (host === "youtu.be") {
+          return u.pathname.replace(/^\/+/, "").split("/")[0] || "";
+        }
+        if (host === "youtube.com" || host === "m.youtube.com") {
+          if (u.searchParams.get("v")) return u.searchParams.get("v");
+          const m = u.pathname.match(/^\/(?:embed|shorts|live)\/([^/?#]+)/);
+          if (m) return m[1];
+        }
+      } catch {}
+      return "";
+    }
+
+    function renderEmailMedia({ mediaUrl, linkUrl, alt, width, height }) {
+      const ytFromMedia = extractYouTubeId(mediaUrl);
+      const ytFromLink = !ytFromMedia ? extractYouTubeId(linkUrl) : "";
+      const ytId = ytFromMedia || ytFromLink;
+
+      if (ytId) {
+        const videoHref = ytFromMedia ? `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}` : linkUrl;
+        const thumbUrl = ytFromMedia ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg` : mediaUrl;
+        return `
+          <a href="${esc(videoHref)}" style="display:block;text-decoration:none;">
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+              <tr>
+                <td align="center" valign="middle" height="${height}" background="${esc(thumbUrl)}" style="height:${height}px;background-color:#26231f;background-image:url('${esc(thumbUrl)}');background-size:cover;background-position:center center;background-repeat:no-repeat;text-align:center;vertical-align:middle;">
+                  <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto;">
+                    <tr>
+                      <td align="center" valign="middle" width="68" height="48" style="width:68px;height:48px;background-color:#ff0000;border-radius:12px;text-align:center;vertical-align:middle;box-shadow:0 6px 18px rgba(0,0,0,0.45);">
+                        <span style="font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:48px;color:#ffffff;display:inline-block;padding-left:3px;">&#9654;</span>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </a>`;
+      }
+
+      return `<a href="${esc(linkUrl)}" style="display:block;"><img src="${esc(mediaUrl)}" alt="${esc(alt)}" width="${width}" style="display:block;width:100%;max-width:${width}px;height:auto;"></a>`;
+    }
+
     function buildHtml() {
       const mode = document.getElementById("templateType").value;
       const preheader = esc(document.getElementById("preheader").value);
@@ -810,7 +857,7 @@
             const link = esc(normalizeListingUrl(c.url));
             return `
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#fbf8f1;border:1px solid #ded3bf;">
-                <tr><td style="padding:5px;"><a href="${link}" style="display:block;"><img src="${esc(c.photo)}" alt="${esc(c.address)}" width="250" style="display:block;width:100%;height:auto;"></a></td></tr>
+                <tr><td style="padding:5px;">${renderEmailMedia({ mediaUrl: c.photo, linkUrl: link, alt: c.address, width: 250, height: 170 })}</td></tr>
                 <tr><td style="padding:12px 14px 16px 14px;">
                   <p style="margin:0 0 4px 0;font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:#785a36;">${esc(c.community)}</p>
                   <h3 style="margin:0 0 6px 0;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:22px;font-weight:500;color:#26231f;">${esc(c.address)}</h3>
@@ -839,7 +886,7 @@
               <h1 class="hero-title" style="margin:0 0 6px 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:36px;font-weight:500;color:#26231f;">${esc(document.getElementById("heroAddress").value)}</h1>
               <p style="margin:0 0 16px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#655e53;">${esc(document.getElementById("heroCommunity").value)}</p>
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:1px solid #b69a6d;background-color:#fffcf5;">
-                <tr><td style="padding:6px;"><a href="${heroUrl}" style="display:block;"><img src="${esc(document.getElementById("heroPhoto").value)}" alt="${esc(document.getElementById("heroAddress").value)}" width="530" style="display:block;width:100%;max-width:530px;height:auto;"></a></td></tr>
+                <tr><td style="padding:6px;">${renderEmailMedia({ mediaUrl: document.getElementById("heroPhoto").value, linkUrl: heroUrl, alt: document.getElementById("heroAddress").value, width: 530, height: 310 })}</td></tr>
               </table>
               ${heroGalleryPhotos.length ? (() => {
                 const galRows = [];
@@ -915,7 +962,7 @@
               <p style="margin:0 0 18px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#302a23;">${esc(document.getElementById("nlIntro").value)}</p>
               ${showNlVideo ? `
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:1px solid #b69a6d;background-color:#fffcf5;">
-                <tr><td style="padding:6px;"><a href="${esc(document.getElementById("nlVideoUrl").value)}" style="display:block;"><img src="${esc(document.getElementById("nlPhoto").value)}" alt="Southwest Florida Update" width="530" style="display:block;width:100%;max-width:530px;height:auto;"></a></td></tr>
+                <tr><td style="padding:6px;">${renderEmailMedia({ mediaUrl: document.getElementById("nlPhoto").value, linkUrl: document.getElementById("nlVideoUrl").value, alt: "Southwest Florida Update", width: 530, height: 300 })}</td></tr>
                 <tr><td align="center" style="padding:12px 16px;background-color:#f1eadc;"><a href="${esc(document.getElementById("nlVideoUrl").value)}" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#785a36;text-decoration:none;">${esc(document.getElementById("nlVideoLabel").value)}</a></td></tr>
               </table>` : ""}
             </td>
