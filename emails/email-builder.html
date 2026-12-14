@@ -383,6 +383,41 @@
         <div class="photo-picker-box" id="photoPickerBox" style="display:none;"></div>
       </div>
 
+      <div class="idx-panel" style="background:#fff;">
+        <div class="section-title" style="margin-top:0;display:flex;justify-content:space-between;align-items:center;">
+          <span>ChatGPT Email &amp; Social Writer</span>
+          <button type="button" class="mini-btn" id="toggleAiBtn">Show / Hide</button>
+        </div>
+        <div id="aiPanelBody" style="display:none;">
+          <label for="aiCampaignType">Campaign Style</label>
+          <select id="aiCampaignType">
+            <option value="listings">Featured Listings / Open House</option>
+            <option value="newsletter">Market Update / Newsletter</option>
+            <option value="holiday">Holiday / Seasonal Greeting</option>
+            <option value="tips">Homeowner / Buyer / Seller Tips</option>
+            <option value="just_listed_sold">Just Listed / Just Sold</option>
+          </select>
+          <label for="aiTopic">Topic, Tone &amp; Notes for ChatGPT</label>
+          <textarea id="aiTopic" placeholder="e.g., Warm holiday message for SWFL clients, mention winter season in Bonita Springs &amp; Estero, invite them to reply for a market update."></textarea>
+          <label class="toggle-row">
+            <span>Include current Hero + Grid listings in prompt</span>
+            <input type="checkbox" id="aiIncludeListings" checked>
+          </label>
+          <button class="btn" id="copyAiPromptBtn" type="button" style="width:100%;margin-top:4px;">1. Copy Prompt for ChatGPT</button>
+
+          <label for="aiPasteBox" style="margin-top:12px;">2. Paste ChatGPT JSON Reply Here</label>
+          <textarea id="aiPasteBox" placeholder='Paste the JSON block ChatGPT gives you here, then click Apply...'></textarea>
+          <button class="btn light" id="applyAiBtn" type="button" style="width:100%;margin-top:6px;">Apply ChatGPT Content to Email</button>
+          <div id="aiSocialBox" style="display:none;margin-top:10px;padding:8px;background:var(--paper);border:1px solid var(--line);font-size:12px;">
+            <strong style="color:var(--bronze);">Social Media Captions (Facebook / IG / LinkedIn):</strong>
+            <p id="aiSocialText" style="margin:6px 0 0;white-space:pre-wrap;color:var(--ink);"></p>
+          </div>
+        </div>
+      </div>
+
+      <label for="emailSubject">Email Subject Line</label>
+      <input id="emailSubject" value="Featured Southwest Florida Listings | Ursula Weinkauff">
+
       <label for="templateType">Email Format</label>
       <select id="templateType">
         <option value="listings">Featured Listings &amp; Open House (Compass-style)</option>
@@ -1139,11 +1174,13 @@
         showToast("Enter at least one test email address first.");
         return;
       }
-      const subject = document.getElementById("templateType").value === "listings"
-        ? (document.getElementById("showHero").checked
-          ? `${document.getElementById("heroAddress").value} | Featured Southwest Florida Listings`
-          : document.getElementById("gridHeading").value)
-        : document.getElementById("nlHeadline").value;
+      const subject = document.getElementById("emailSubject").value.trim() || (
+        document.getElementById("templateType").value === "listings"
+          ? (document.getElementById("showHero").checked
+            ? `${document.getElementById("heroAddress").value} | Featured Southwest Florida Listings`
+            : document.getElementById("gridHeading").value)
+          : document.getElementById("nlHeadline").value
+      );
       const finalHtml = buildHtml().replace(/\{\{unsubscribe_url\}\}/g, "https://ursulaweinkauff.com/?unsubscribe=preview");
       const isLocalServer = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") && window.location.port;
 
@@ -1187,6 +1224,102 @@
     renderGridEditor();
     renderNlHighlightsEditor();
     updatePreview();
+
+    // --- ChatGPT Prompt Builder & JSON Import ---
+    document.getElementById("toggleAiBtn").addEventListener("click", () => {
+      const body = document.getElementById("aiPanelBody");
+      body.style.display = body.style.display === "none" ? "block" : "none";
+    });
+
+    document.getElementById("copyAiPromptBtn").addEventListener("click", async () => {
+      const style = document.getElementById("aiCampaignType").value;
+      const notes = document.getElementById("aiTopic").value.trim() || "Write a warm, polished Southwest Florida real estate email.";
+      const includeListings = document.getElementById("aiIncludeListings").checked;
+      let listingContext = "";
+      if (includeListings) {
+        const heroCtx = `Hero Listing: ${document.getElementById("heroAddress").value} (${document.getElementById("heroCommunity").value}), ${document.getElementById("heroPrice").value}, ${document.getElementById("heroBeds").value}, ${document.getElementById("heroBaths").value}, ${document.getElementById("heroSqft").value}`;
+        const gridCtx = gridListings.map((g, i) => `Grid #${i + 1}: ${g.address} (${g.community}), ${g.price}, ${g.specs}`).join("\n");
+        listingContext = `\nCurrent Listings:\n${heroCtx}\n${gridCtx}\n`;
+      }
+
+      const targetMode = style === "listings" || style === "just_listed_sold" ? "listings" : "newsletter";
+      const promptText = `You are writing an email and matching social post for Ursula Weinkauff PA (Broker Associate, Focus Group by Local Real Estate, Southwest Florida: Bonita Springs, Estero, Naples, Fort Myers; website ursulaweinkauff.com).
+Tone: Warm, knowledgeable, trustworthy, concise, editorial luxury (never pushy or salesy).
+Campaign Type: ${style}
+Notes / Topic: ${notes}${listingContext}
+
+Return ONLY a valid JSON object (no extra commentary) with these exact keys:
+{
+  "mode": "${targetMode}",
+  "subject": "Compelling email subject line",
+  "preheader": "Short inbox preview text (under 90 chars)",
+  "eyebrow": "Short uppercase eyebrow label",
+  "headline": "Newsletter headline (if mode is newsletter)",
+  "intro": "2-4 sentence warm personal greeting and intro (if mode is newsletter)",
+  "heroDesc": "2-3 sentence editorial property description (if mode is listings)",
+  "highlights": [
+    { "title": "1. First tip or market point", "body": "2-3 clear sentences." },
+    { "title": "2. Second tip or market point", "body": "2-3 clear sentences." },
+    { "title": "3. Third tip or market point", "body": "2-3 clear sentences." }
+  ],
+  "socialCaption": "Matching Facebook/Instagram/LinkedIn post caption with 3-5 local SWFL hashtags"
+}`;
+      await navigator.clipboard.writeText(promptText);
+      showToast("ChatGPT prompt copied! Paste into ChatGPT, then paste the JSON reply below.");
+    });
+
+    document.getElementById("applyAiBtn").addEventListener("click", () => {
+      const raw = document.getElementById("aiPasteBox").value.trim();
+      if (!raw) {
+        showToast("Paste ChatGPT's JSON reply first.");
+        return;
+      }
+      try {
+        const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+        const data = JSON.parse(cleaned);
+
+        if (data.subject) document.getElementById("emailSubject").value = data.subject;
+        if (data.preheader) document.getElementById("preheader").value = data.preheader;
+
+        if (data.mode === "newsletter" || data.mode === "listings") {
+          document.getElementById("templateType").value = data.mode;
+          const isListings = data.mode === "listings";
+          document.getElementById("listingsFields").style.display = isListings ? "block" : "none";
+          document.getElementById("newsletterFields").style.display = isListings ? "none" : "block";
+        }
+
+        if (data.eyebrow) {
+          document.getElementById("heroEyebrow").value = data.eyebrow;
+          document.getElementById("nlEyebrow").value = data.eyebrow;
+        }
+        if (data.headline) document.getElementById("nlHeadline").value = data.headline;
+        if (data.intro) document.getElementById("nlIntro").value = data.intro;
+        if (data.heroDesc) document.getElementById("heroDesc").value = data.heroDesc;
+
+        if (Array.isArray(data.highlights) && data.highlights.length) {
+          nlHighlights.length = 0;
+          data.highlights.forEach((h) => {
+            nlHighlights.push({
+              title: String(h.title || ""),
+              body: String(h.body || ""),
+              linkLabel: String(h.linkLabel || ""),
+              linkUrl: String(h.linkUrl || "")
+            });
+          });
+          renderNlHighlightsEditor();
+        }
+
+        if (data.socialCaption) {
+          document.getElementById("aiSocialBox").style.display = "block";
+          document.getElementById("aiSocialText").textContent = data.socialCaption;
+        }
+
+        updatePreview();
+        showToast("Applied ChatGPT content to email! Edit anything you like.");
+      } catch (err) {
+        showToast(`Could not parse JSON: ${err.message}`);
+      }
+    });
 
     // --- Live SNEAK / KMW IDX Integration ---
     const IDX_BASE = "https://sneak-idx-worker.bonitaspringsrealtors.workers.dev";
