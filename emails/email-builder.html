@@ -1390,6 +1390,7 @@ Return ONLY a valid JSON object (no extra commentary) filling ALL text fields be
 
     function parseChatGptJson(raw) {
       let s = String(raw || "").trim();
+      s = s.replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\u00A0/g, " ");
       s = s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
       const firstBrace = s.indexOf("{");
       const lastBrace = s.lastIndexOf("}");
