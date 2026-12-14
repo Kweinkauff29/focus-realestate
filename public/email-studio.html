@@ -1483,7 +1483,10 @@ Return ONLY a valid JSON object (no extra commentary) filling ALL text fields be
         statusEl.textContent = `${studioLists.length} lists synced with Cloudflare D1.`;
         if (studioLists.length) loadContactsForList(sel.value);
       } catch (err) {
-        statusEl.textContent = `Open on ursulaweinkauff.com/email-studio.html to manage D1 lists (${err.message}).`;
+        const isLocal = window.location.protocol === "file:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        statusEl.innerHTML = isLocal
+          ? 'To view &amp; manage your live D1 lists (13 lists, 904 contacts), open <a href="https://ursulaweinkauff.com/email-studio.html" target="_blank" style="color:#785a36;font-weight:700;text-decoration:underline;">ursulaweinkauff.com/email-studio.html</a>.'
+          : `Unable to load lists (${esc(err.message)}).`;
       }
     }
 
@@ -1924,6 +1927,11 @@ Return ONLY a valid JSON object (no extra commentary) filling ALL text fields be
     });
 
     searchIdxListings();
+    if (window.location.protocol !== "file:") {
+      loadStudioLists();
+    } else {
+      document.getElementById("listsStatus").innerHTML = 'To view &amp; manage your live D1 lists (13 lists, 904 contacts), open <a href="https://ursulaweinkauff.com/email-studio.html" target="_blank" style="color:#785a36;font-weight:700;text-decoration:underline;">ursulaweinkauff.com/email-studio.html</a>.';
+    }
   </script>
 </body>
 </html>
