@@ -19,5 +19,5 @@ export default async function LegacyIdxSearch({ params }: { params: Promise<{ pa
     entry.parts.length === parts.length &&
     entry.parts.every((part, index) => part === parts[index] || encodeURIComponent(part) === parts[index]),
   ) ?? searchAliases[0];
-  return <StaticAlias href={search.href} label={search.label} />;
+  return <StaticAlias href={search.href} label={search.label} keepSearchFilters />;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isLiveSiteHost } from "./live-site-hosts.mjs";
 
 const endpoint = "https://sneak-idx-worker.bonitaspringsrealtors.workers.dev/idx/v1/website-visit";
 const sessionTimeout = 30 * 60_000;
@@ -12,7 +13,7 @@ type BrowserVisit = { browser: string; issued: number; session: string; active: 
 
 export function WebsiteTraffic() {
   useEffect(() => {
-    if (!/^(www\.)?ursulaweinkauff\.com$/.test(location.hostname)) return;
+    if (!isLiveSiteHost(location.hostname)) return;
     const privacy = navigator as Navigator & { globalPrivacyControl?: boolean };
     if (privacy.globalPrivacyControl || navigator.doNotTrack === "1") return;
 
@@ -42,7 +43,7 @@ export function WebsiteTraffic() {
           keepalive: true,
           referrerPolicy: "no-referrer",
         }).then(response => {
-          if (!response.ok) retryOnNextVisit();
+          if (response.status === 429 || response.status >= 500) retryOnNextVisit();
         }).catch(retryOnNextVisit);
 
         function retryOnNextVisit() {
