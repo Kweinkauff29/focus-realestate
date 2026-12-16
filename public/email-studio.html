@@ -980,26 +980,11 @@ Accurate neighborhood-level pricing remains the #1 driver of days-on-market.</te
 
       if (ytId) {
         const videoHref = ytFromMedia ? `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}` : linkUrl;
-        const thumbUrl = ytFromMedia ? `https://img.youtube.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg` : mediaUrl;
-        return `
-          <a href="${esc(videoHref)}" style="display:block;text-decoration:none;">
-            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
-              <tr>
-                <td align="center" valign="middle" height="${height}" background="${esc(thumbUrl)}" style="height:${height}px;background-color:#26231f;background-image:url('${esc(thumbUrl)}');background-size:cover;background-position:center center;background-repeat:no-repeat;text-align:center;vertical-align:middle;">
-                  <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto;">
-                    <tr>
-                      <td align="center" valign="middle" width="68" height="48" style="width:68px;height:48px;background-color:#ff0000;border-radius:12px;text-align:center;vertical-align:middle;box-shadow:0 6px 18px rgba(0,0,0,0.45);">
-                        <span style="font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:48px;color:#ffffff;display:inline-block;padding-left:3px;">&#9654;</span>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </table>
-          </a>`;
+        const thumbUrl = ytFromMedia ? `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/mqdefault.jpg` : mediaUrl;
+        return `<a href="${esc(videoHref)}" style="display:block;text-decoration:none;"><img src="${esc(thumbUrl)}" alt="${esc(alt || "Watch Video on YouTube")}" width="${width}" style="display:block;width:100%;max-width:${width}px;height:auto;border:0;"></a>`;
       }
 
-      return `<a href="${esc(linkUrl)}" style="display:block;"><img src="${esc(mediaUrl)}" alt="${esc(alt)}" width="${width}" style="display:block;width:100%;max-width:${width}px;height:auto;"></a>`;
+      return `<a href="${esc(linkUrl)}" style="display:block;"><img src="${esc(mediaUrl)}" alt="${esc(alt)}" width="${width}" style="display:block;width:100%;max-width:${width}px;height:auto;border:0;"></a>`;
     }
 
     function formatParagraphs(text, style = "margin:0 0 12px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#302a23;") {
@@ -1051,7 +1036,7 @@ Accurate neighborhood-level pricing remains the #1 driver of days-on-market.</te
               <p style="margin:0 0 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase;color:#785a36;">${esc(document.getElementById("heroEyebrow").value)}</p>
               <h1 class="hero-title" style="margin:0 0 6px 0;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:36px;font-weight:500;color:#26231f;">${esc(document.getElementById("heroAddress").value)}</h1>
               <p style="margin:0 0 16px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#655e53;">${esc(document.getElementById("heroCommunity").value)}</p>
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:1px solid #b69a6d;background-color:#fffcf5;">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="width:100%;border:1px solid #b69a6d;background-color:#fffcf5;">
                 <tr><td style="padding:6px;">${renderEmailMedia({ mediaUrl: document.getElementById("heroPhoto").value, linkUrl: heroUrl, alt: document.getElementById("heroAddress").value, width: 530, height: 310 })}</td></tr>
               </table>
               ${heroGalleryPhotos.length ? (() => {
@@ -1132,7 +1117,7 @@ Accurate neighborhood-level pricing remains the #1 driver of days-on-market.</te
               <h1 class="hero-title" style="margin:0 0 14px 0;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;font-weight:500;color:#26231f;">${esc(document.getElementById("nlHeadline").value)}</h1>
               <div style="margin:0 0 18px 0;">${formatParagraphs(document.getElementById("nlIntro").value)}</div>
               ${showNlVideo ? `
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="border:1px solid #b69a6d;background-color:#fffcf5;">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="width:100%;border:1px solid #b69a6d;background-color:#fffcf5;">
                 <tr><td style="padding:6px;">${renderEmailMedia({ mediaUrl: document.getElementById("nlPhoto").value, linkUrl: document.getElementById("nlVideoUrl").value, alt: "Southwest Florida Update", width: 530, height: 300 })}</td></tr>
                 <tr><td align="center" style="padding:12px 16px;background-color:#f1eadc;"><a href="${esc(document.getElementById("nlVideoUrl").value)}" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#785a36;text-decoration:none;">${esc(document.getElementById("nlVideoLabel").value)}</a></td></tr>
               </table>` : ""}
