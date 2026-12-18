@@ -178,6 +178,7 @@ export function SiteFooter() {
           </div>
           <div>
             <h2>Connect</h2>
+            <a className="footer-link" href={sitePath("/my-blog")}>Blog & Monthly Newsletter</a>
             <a className="footer-link" lang="de" hrefLang="de" href={sitePath("/de/immobilien-in-florida")}>Beratung auf Deutsch</a>
             <div className="social-row footer-social">{socialLinks.map((item) => <a key={item.label} href={item.href} aria-label={item.label}>{item.short}</a>)}</div>
             <a className="footer-link" href={sitePath("/-/Home/privacy")}>Website Privacy</a>
