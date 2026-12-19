@@ -1,5 +1,6 @@
-import { existsSync, renameSync, readdirSync, rmdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, renameSync, readdirSync, rmdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { siteHostname } from "../app/search-config.mjs";
 
 const outputDirectory = resolve("dist/client");
 const basePath = (process.env.PAGES_BASE_PATH || "").replace(/\/$/, "");
@@ -15,6 +16,27 @@ for (const extension of ["html", "rsc"]) {
   const encoded = join(openHousesDirectory, `any%2B_open.${extension}`);
   const decoded = join(openHousesDirectory, `any+_open.${extension}`);
   if (existsSync(encoded)) renameSync(encoded, decoded);
+}
+
+writeFileSync(join(outputDirectory, "CNAME"), `${siteHostname}\n`);
+
+// GitHub Pages serves a legacy URL ending in "/" from its directory index.
+// Keep the exported .html files for the slashless URLs as well.
+function addLegacyDirectoryIndexes(directory) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      addLegacyDirectoryIndexes(path);
+    } else if (entry.name.endsWith(".html") && entry.name !== "index.html") {
+      const indexDirectory = path.slice(0, -".html".length);
+      mkdirSync(indexDirectory, { recursive: true });
+      copyFileSync(path, join(indexDirectory, "index.html"));
+    }
+  }
+}
+
+for (const prefix of ["-", "idx"]) {
+  addLegacyDirectoryIndexes(join(outputDirectory, prefix));
 }
 
 if (!basePath) {

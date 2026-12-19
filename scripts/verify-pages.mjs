@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { siteHostname } from "../app/search-config.mjs";
 
 const outputDirectory = resolve("dist/client");
 const basePath = (process.env.PAGES_BASE_PATH || "").replace(/\/$/, "");
@@ -40,8 +41,8 @@ for (const requiredFile of ["index.html", "404.html", "CNAME", ".nojekyll"]) {
 }
 
 const cname = readFileSync(join(outputDirectory, "CNAME"), "utf8").trim();
-if (cname !== "ursulaweinkauff.com") {
-  throw new Error(`Unexpected CNAME value: ${cname}`);
+if (cname !== siteHostname) {
+  throw new Error(`Unexpected CNAME value: ${cname}, expected ${siteHostname}`);
 }
 
 const htmlFiles = walk(outputDirectory).filter((file) => file.endsWith(".html"));

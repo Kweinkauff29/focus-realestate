@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import updates from "../monthly-updates.json";
+import { PublishedPosts } from "../published-posts";
 import { AreaChart } from "../area-chart";
 import { ContactForm, PageShell, ProfileAside, SiteFooter, SiteHeader } from "../components";
 import { IdxSearch } from "../idx-search";
@@ -121,6 +123,10 @@ export async function generateMetadata({ params }: RouteProps): Promise<Metadata
   const { slug } = await params;
   const post = blogPosts[slug];
   const guide = areaGuides[slug];
+  if (slug === "my-blog") return pageMetadata(
+    "/my-blog", "Blog & Monthly Newsletter | Focus Group",
+    "Read Southwest Florida market updates, monthly newsletters and stories from Ursula Weinkauff and the Focus Group.",
+  );
   if (slug === "about-us") return pageMetadata(
     "/about-us", "About Ursula Weinkauff | Southwest Florida REALTOR®",
     "Meet Ursula Weinkauff, a German-American broker associate serving Southwest Florida since 1996. Real estate guidance in English and German.",
@@ -421,7 +427,18 @@ function formatPostDate(date: string) {
 }
 
 function BlogIndex({ news = false }: { news?: boolean }) {
-  return <PageShell title={news ? "Real Estate News" : "Blog"} fullWidth>
+  return <PageShell title={news ? "Real Estate News" : "Blog & Monthly Newsletter"} fullWidth>
+    {!news && <PublishedPosts />}
+    {!news && <section id="newsletter" className="newsletter-archive" aria-label="Monthly newsletter">
+      {updates.map(update => <article key={update.href}>
+        <time dateTime={update.month}>{update.label}</time>
+        <div>
+          <h2><a href={sitePath(update.href)}>{update.title} →</a></h2>
+          <p>{update.summary}</p>
+        </div>
+      </article>)}
+    </section>}
+    {!news && <h2>From the blog</h2>}
     {news && <p><a href="https://www.nar.realtor/newsroom">Latest news from the National Association of REALTORS® →</a></p>}
     <div className="blog-grid">{Object.entries(blogPosts).map(([slug, post]) => <article className="blog-card" key={slug}>
       {post.image && <a href={sitePath(`/${slug}`)} aria-label={post.title}><img className="blog-image" src={sitePath(post.image)} alt="" loading="lazy" /></a>}
@@ -507,10 +524,8 @@ export default async function RoutePage({ params }: RouteProps) {
   if (slug === "contact-us") return <PageShell title="Contact Ursula">
     <p className="lead">Tell us how we can help. Ursula and the team will follow up personally.</p>
     <div className="contact-details"><a href="tel:2392972777">239-297-2777</a><a href="mailto:Ursula@Focus-RealEstate.com">Ursula@Focus-RealEstate.com</a></div>
-    <div className="resource-grid">
-      <article><h2>Bonita Springs office</h2><p>24821 S. Tamiami Trail, Suite 2<br />Bonita Springs, FL 34134</p></article>
-      <article><h2>Naples office</h2><p>365 5th Avenue South<br />Naples, FL 34102</p></article>
-    </div>
+    <h2>Bonita Springs office</h2>
+    <p>24821 S. Tamiami Trail, Suite 2<br />Bonita Springs, FL 34134</p>
     <ContactForm />
   </PageShell>;
   if (slug === "dream-home-finder") return <PageShell title="Dream Home Finder"><p className="lead">Tell us what you are looking for and we will help you find the right Southwest Florida property.</p><ContactForm kind="dream" /></PageShell>;

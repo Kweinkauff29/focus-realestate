@@ -87,7 +87,7 @@ export const navGroups: NavGroup[] = [
       { label: "About Us", href: "/about-us" },
       { label: "Meet The Team", href: "/meet-the-team" },
       { label: "Testimonials", href: "/testimonials-page" },
-      { label: "Our Blog", href: "/my-blog" },
+      { label: "Blog & Monthly Newsletter", href: "/my-blog" },
       { label: "YouTube Channel", href: "https://www.youtube.com/UrsulaWeinkauff" },
     ],
   },

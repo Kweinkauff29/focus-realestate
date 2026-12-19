@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isLiveSiteHost } from "./live-site-hosts.mjs";
 import { sitePath } from "./site-path";
 
 type SearchProps = {
@@ -20,7 +21,6 @@ type SearchProps = {
 };
 
 const IDX_SCRIPT = "https://sneak-idx-worker.bonitaspringsrealtors.workers.dev/embed.js?v=2026.12.04.2";
-const IDX_HOST = "ursulaweinkauff.com";
 const TEAM_AGENT_IDS = "633942,B3233500,B3512909";
 const QUICK_SEARCH_SITE = "ursulaweinkauff-com";
 const QUICK_SEARCH_HEADING = "Find Your Southwest Florida Dream Home";
@@ -34,8 +34,7 @@ export function IdxQuickSearch() {
     const shell = shellRef.current;
     if (!shell) return;
 
-    const hostname = window.location.hostname.toLowerCase();
-    if (hostname !== IDX_HOST && hostname !== `www.${IDX_HOST}`) {
+    if (!isLiveSiteHost(window.location.hostname)) {
       const previewTimer = window.setTimeout(() => setEmbedState("preview"), 0);
       return () => window.clearTimeout(previewTimer);
     }
@@ -66,7 +65,7 @@ export function IdxQuickSearch() {
             <strong>{embedState === "preview" ? "Live home search is secured to the production domain" : "Home search is temporarily unavailable"}</strong>
             <p>
               {embedState === "preview"
-                ? "The MLS quick search will load automatically on ursulaweinkauff.com."
+                ? "The MLS quick search loads on the public website."
                 : "Please refresh the page or use the Quick Search link in the navigation."}
             </p>
           </div>
@@ -108,8 +107,7 @@ export function IdxSearch({
     const shell = shellRef.current;
     if (!shell) return;
 
-    const hostname = window.location.hostname.toLowerCase();
-    if (hostname !== IDX_HOST && hostname !== `www.${IDX_HOST}`) {
+    if (!isLiveSiteHost(window.location.hostname)) {
       const previewTimer = window.setTimeout(() => setEmbedState("preview"), 0);
       return () => window.clearTimeout(previewTimer);
     }
@@ -165,7 +163,7 @@ export function IdxSearch({
               <strong>{embedState === "preview" ? "Live IDX is secured to the production domain" : "Property search is temporarily unavailable"}</strong>
               <p>
                 {embedState === "preview"
-                  ? "The MLS provider permits this embedded search on ursulaweinkauff.com. It will load automatically on the live website."
+                  ? "The MLS search loads on the public website."
                   : "Please refresh the page or contact Ursula for current property information."}
               </p>
             </div>
