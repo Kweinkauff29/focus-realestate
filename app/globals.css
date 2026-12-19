@@ -354,6 +354,20 @@ em { font-weight: 400; }
 .featured-section .idx-browser { width: 100%; }
 .featured-section .idx-widget-shell { min-height: 360px; }
 .idx-widget-shell:has(.sneak-idx-widget-container iframe) { min-height: 0; }
+.idx-widget-loading { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 96px; }
+.idx-widget-loading::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+:is(.idx-widget-shell, .idx-quick-search-shell):has(iframe, .sneak-idx-error) .idx-widget-loading { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .idx-widget-loading::before { animation: idx-widget-spin .8s linear infinite; }
+  @keyframes idx-widget-spin { to { transform: rotate(360deg); } }
+}
 .idx-preview-note { display: grid; place-items: center; min-height: 620px; padding: 48px; border: 1px solid var(--line); color: #dfe5e8; text-align: center; background: var(--charcoal); }
 .idx-preview-note > div { max-width: 580px; }
 .idx-preview-note strong { display: block; margin-bottom: 12px; color: #fff; font-family: Georgia, serif; font-size: 1.8rem; }
