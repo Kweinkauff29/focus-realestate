@@ -465,7 +465,7 @@
             <div id="contactsListContainer" style="margin-top:6px;max-height:190px;overflow-y:auto;border:1px solid var(--line);background:var(--paper);padding:4px;"></div>
           </div>
 
-          <button type="button" class="btn" id="sendToListBtn" style="width:100%;margin-top:10px;">Send Email to Selected List</button>
+          <button type="button" class="btn" id="sendToListBtn" style="width:100%;margin-top:10px;">Create Sender.net Draft</button>
         </div>
       </div>
 
@@ -1914,27 +1914,26 @@ Return ONLY a valid JSON object (no extra commentary) with these exact keys:
       const listObj = studioLists.find((l) => l.id === listId);
       if (!listObj) return;
       const subject = document.getElementById("emailSubject").value.trim() || "Southwest Florida Real Estate Update | Ursula Weinkauff";
-      if (!confirm(`Send this email to "${listObj.name}" (${listObj.active_count} active contacts)?\n\nSubject: ${subject}`)) return;
+      if (!confirm(`Create a Sender.net draft for "${listObj.name}"? You can review it in Sender.net before sending.\n\nSubject: ${subject}`)) return;
 
       const btn = document.getElementById("sendToListBtn");
       btn.disabled = true;
-      btn.textContent = "Sending campaign...";
+      btn.textContent = "Creating draft...";
       try {
         const token = await ensureIdxSession();
-        const res = await fetch(`${IDX_BASE}/idx/v1/email-studio/send-list?site=${encodeURIComponent(IDX_SITE)}`, {
+        const res = await fetch(`${IDX_BASE}/idx/v1/email-studio/sender-draft?site=${encodeURIComponent(IDX_SITE)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ listId, listName: listObj.name, subject, html: buildHtml(), state: captureStudioState() })
+          body: JSON.stringify({ listId, subject, html: buildHtml() })
         });
         const data = await res.json();
-        if (!res.ok || !data.success) throw new Error(data.message || data.error || `HTTP ${res.status}`);
-        showToast(`Campaign sent: ${data.sent} delivered (${data.failed || 0} failed)!`);
-        loadStudioDrafts();
+        if (!res.ok || !data.success || data.status !== "draft") throw new Error(data.message || data.error || `HTTP ${res.status}`);
+        showToast("Draft created. Open Sender.net to review and send it.");
       } catch (err) {
-        showToast(`Campaign send failed: ${err.message}`);
+        showToast(`Draft creation failed: ${err.message}`);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Send Email to Selected List";
+        btn.textContent = "Create Sender.net Draft";
       }
     });
 
