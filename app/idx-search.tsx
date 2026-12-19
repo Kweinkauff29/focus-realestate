@@ -20,7 +20,7 @@ type SearchProps = {
   resultsPerPage?: number;
 };
 
-const IDX_SCRIPT = "https://sneak-idx-worker.bonitaspringsrealtors.workers.dev/embed.js?v=2026.12.04.2";
+const IDX_SCRIPT = "https://sneak-idx-worker.bonitaspringsrealtors.workers.dev/embed.js?v=2026.12.19";
 const TEAM_AGENT_IDS = "633942,B3233500,B3512909";
 const QUICK_SEARCH_SITE = "ursulaweinkauff-com";
 const QUICK_SEARCH_HEADING = "Find Your Southwest Florida Dream Home";
@@ -59,6 +59,7 @@ export function IdxQuickSearch() {
 
   return (
     <div className="home-search idx-quick-search-shell" ref={shellRef}>
+      {embedState === "checking" && <div className="idx-widget-loading" role="status">Loading home search…</div>}
       {embedState === "preview" || embedState === "error" ? (
         <div className="idx-preview-note quick-search-preview" role="status">
           <div>
@@ -157,6 +158,7 @@ export function IdxSearch({
       )}
       {foreclosure && <p>Search active foreclosure and bank-owned listings reported by the MLS. <a className="text-link" href={sitePath("/contact-us")}>Ask Ursula about buying a foreclosure.</a></p>}
       <div className="idx-widget-shell" ref={shellRef}>
+        {embedState === "checking" && <div className="idx-widget-loading" role="status">Loading properties…</div>}
         {embedState === "preview" || embedState === "error" ? (
           <div className="idx-preview-note" role="status">
             <div>
